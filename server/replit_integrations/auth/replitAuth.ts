@@ -130,11 +130,49 @@ export async function setupAuth(app: Express) {
   });
 }
 
+// Simple authentication check (without admin verification)
+export const isLoggedIn: RequestHandler = async (req, res, next) => {
+  const user = req.user as any;
+
+  if (!req.isAuthenticated() || !user.expires_at) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  if (now <= user.expires_at) {
+    return next();
+  }
+
+  const refreshToken = user.refresh_token;
+  if (!refreshToken) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const config = await getOidcConfig();
+    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
+    updateUserSession(user, tokenResponse);
+    return next();
+  } catch (error) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+};
+
+// Admin authentication check (requires ADMIN_USER_ID match)
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // Check if user is the admin (owner)
+  const adminUserId = process.env.ADMIN_USER_ID;
+  if (adminUserId) {
+    const userId = user.claims?.sub;
+    if (userId !== adminUserId) {
+      return res.status(403).json({ message: "Forbidden - Admin access only" });
+    }
   }
 
   const now = Math.floor(Date.now() / 1000);
