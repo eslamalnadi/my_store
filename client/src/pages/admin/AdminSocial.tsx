@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Instagram, Facebook, MessageCircle, Save } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
+import { useSettings, useUpdateSettings } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,25 +9,39 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminSocial() {
-  const { settings, setSettings } = useStore();
+  const { data: settings } = useSettings();
+  const updateSettings = useUpdateSettings();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
-    instagram: settings.instagram,
-    facebook: settings.facebook,
-    tiktok: settings.tiktok,
-    whatsapp: settings.whatsapp,
+    instagram: '',
+    facebook: '',
+    whatsapp: '',
   });
 
+  useEffect(() => {
+    if (settings) {
+      setFormData({
+        instagram: settings.instagram || '',
+        facebook: settings.facebook || '',
+        whatsapp: settings.whatsapp || '',
+      });
+    }
+  }, [settings]);
+
   const handleSave = () => {
-    setSettings({
-      ...settings,
+    updateSettings.mutate({
       instagram: formData.instagram,
       facebook: formData.facebook,
-      tiktok: formData.tiktok,
       whatsapp: formData.whatsapp,
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم الحفظ', description: 'تم تحديث روابط السوشال ميديا' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في تحديث روابط السوشال ميديا', variant: 'destructive' });
+      }
     });
-    toast({ title: 'تم الحفظ', description: 'تم تحديث روابط السوشال ميديا' });
   };
 
   const socialLinks = [
@@ -44,17 +58,6 @@ export default function AdminSocial() {
       icon: Facebook,
       placeholder: 'https://facebook.com/yourstore',
       description: 'رابط صفحة الفيسبوك الخاصة بالمتجر',
-    },
-    {
-      key: 'tiktok' as const,
-      label: 'تيك توك',
-      icon: () => (
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
-        </svg>
-      ),
-      placeholder: 'https://tiktok.com/@yourstore',
-      description: 'رابط حساب التيك توك الخاص بالمتجر',
     },
     {
       key: 'whatsapp' as const,

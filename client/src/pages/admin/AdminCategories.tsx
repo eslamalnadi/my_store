@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, FolderTree } from 'lucide-react';
-import { useStore, Category } from '@/lib/store-context';
+import { useCategories, useProducts, useCreateCategory, useUpdateCategory, useDeleteCategory } from '@/lib/queries';
+import type { Category } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,19 +12,22 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminCategories() {
-  const { categories, products, addCategory, updateCategory, deleteCategory } = useStore();
+  const { data: categories = [] } = useCategories();
+  const { data: products = [] } = useProducts();
+  const createCategory = useCreateCategory();
+  const updateCategoryMutation = useUpdateCategory();
+  const deleteCategoryMutation = useDeleteCategory();
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
-    nameEn: '',
     slug: '',
   });
 
   const resetForm = () => {
-    setFormData({ name: '', nameEn: '', slug: '' });
+    setFormData({ name: '', slug: '' });
   };
 
   const handleAddCategory = () => {
@@ -32,36 +36,44 @@ export default function AdminCategories() {
       return;
     }
 
-    addCategory({
+    createCategory.mutate({
       name: formData.name,
-      nameEn: formData.nameEn,
       slug: formData.slug,
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم بنجاح', description: 'تمت إضافة التصنيف' });
+        resetForm();
+        setIsAddDialogOpen(false);
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في إضافة التصنيف', variant: 'destructive' });
+      }
     });
-
-    toast({ title: 'تم بنجاح', description: 'تمت إضافة التصنيف' });
-    resetForm();
-    setIsAddDialogOpen(false);
   };
 
   const handleEditCategory = () => {
     if (!editingCategory) return;
 
-    updateCategory(editingCategory.id, {
-      name: formData.name,
-      nameEn: formData.nameEn,
-      slug: formData.slug,
+    updateCategoryMutation.mutate({
+      id: editingCategory.id,
+      data: {
+        name: formData.name,
+        slug: formData.slug,
+      }
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم بنجاح', description: 'تم تحديث التصنيف' });
+        setEditingCategory(null);
+        resetForm();
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في تحديث التصنيف', variant: 'destructive' });
+      }
     });
-
-    toast({ title: 'تم بنجاح', description: 'تم تحديث التصنيف' });
-    setEditingCategory(null);
-    resetForm();
   };
 
-  const handleDeleteCategory = (id: number) => {
-    const categoryProducts = products.filter(p => {
-      const cat = categories.find(c => c.id === id);
-      return cat && p.category === cat.slug;
-    }).length;
+  const handleDeleteCategory = (id: string) => {
+    const categoryProducts = products.filter(p => p.categoryId === id).length;
 
     if (categoryProducts > 0) {
       toast({
@@ -72,45 +84,38 @@ export default function AdminCategories() {
       return;
     }
 
-    deleteCategory(id);
-    toast({ title: 'تم الحذف', description: 'تم حذف التصنيف' });
+    deleteCategoryMutation.mutate(id, {
+      onSuccess: () => {
+        toast({ title: 'تم الحذف', description: 'تم حذف التصنيف' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في حذف التصنيف', variant: 'destructive' });
+      }
+    });
   };
 
   const openEditDialog = (category: Category) => {
     setEditingCategory(category);
     setFormData({
       name: category.name,
-      nameEn: category.nameEn,
       slug: category.slug,
     });
   };
 
-  const getCategoryProductCount = (slug: string) => {
-    return products.filter(p => p.category === slug).length;
+  const getCategoryProductCount = (categoryId: string) => {
+    return products.filter(p => p.categoryId === categoryId).length;
   };
 
   const CategoryForm = () => (
     <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="cat-name">اسم التصنيف (عربي) *</Label>
-          <Input
-            id="cat-name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            data-testid="category-name-input"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="cat-nameEn">اسم التصنيف (إنجليزي)</Label>
-          <Input
-            id="cat-nameEn"
-            value={formData.nameEn}
-            onChange={(e) => setFormData({ ...formData, nameEn: e.target.value })}
-            dir="ltr"
-            data-testid="category-name-en-input"
-          />
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="cat-name">اسم التصنيف *</Label>
+        <Input
+          id="cat-name"
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          data-testid="category-name-input"
+        />
       </div>
 
       <div className="space-y-2">
@@ -159,7 +164,7 @@ export default function AdminCategories() {
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => {
-            const productCount = getCategoryProductCount(category.slug);
+            const productCount = getCategoryProductCount(category.id);
             return (
               <Card key={category.id} data-testid={`category-card-${category.id}`}>
                 <CardContent className="p-6">
@@ -170,7 +175,7 @@ export default function AdminCategories() {
                       </div>
                       <div>
                         <h3 className="font-medium text-foreground">{category.name}</h3>
-                        <p className="text-sm text-muted-foreground">{category.nameEn}</p>
+                        <p className="text-sm text-muted-foreground">{category.slug}</p>
                       </div>
                     </div>
                     <Badge variant="secondary">{productCount} منتج</Badge>

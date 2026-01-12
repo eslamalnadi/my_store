@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, Eye, Phone, MapPin, Calendar } from 'lucide-react';
-import { useStore, Order } from '@/lib/store-context';
+import { useOrders, useProducts, useUpdateOrderStatus } from '@/lib/queries';
+import type { Order } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,9 @@ import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
 export default function AdminOrders() {
-  const { orders, products, updateOrderStatus } = useStore();
+  const { data: orders = [] } = useOrders();
+  const { data: products = [] } = useProducts();
+  const updateOrderStatusMutation = useUpdateOrderStatus();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -22,12 +25,14 @@ export default function AdminOrders() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'new':
-        return <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30">جديد</Badge>;
-      case 'processing':
-        return <Badge className="bg-yellow-500/20 text-yellow-600 border-yellow-500/30">قيد التنفيذ</Badge>;
-      case 'completed':
-        return <Badge className="bg-green-500/20 text-green-600 border-green-500/30">مكتمل</Badge>;
+      case 'pending':
+        return <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30">قيد الانتظار</Badge>;
+      case 'confirmed':
+        return <Badge className="bg-yellow-500/20 text-yellow-600 border-yellow-500/30">مؤكد</Badge>;
+      case 'shipped':
+        return <Badge className="bg-purple-500/20 text-purple-600 border-purple-500/30">تم الشحن</Badge>;
+      case 'delivered':
+        return <Badge className="bg-green-500/20 text-green-600 border-green-500/30">تم التسليم</Badge>;
       case 'cancelled':
         return <Badge className="bg-red-500/20 text-red-600 border-red-500/30">ملغي</Badge>;
       default:
@@ -35,9 +40,15 @@ export default function AdminOrders() {
     }
   };
 
-  const handleStatusChange = (orderId: number, status: Order['status']) => {
-    updateOrderStatus(orderId, status);
-    toast({ title: 'تم التحديث', description: 'تم تحديث حالة الطلب' });
+  const handleStatusChange = (orderId: string, status: string) => {
+    updateOrderStatusMutation.mutate({ id: orderId, status }, {
+      onSuccess: () => {
+        toast({ title: 'تم التحديث', description: 'تم تحديث حالة الطلب' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في تحديث حالة الطلب', variant: 'destructive' });
+      }
+    });
   };
 
   const filteredOrders = orders.filter((order) => {
@@ -51,7 +62,7 @@ export default function AdminOrders() {
     return matchesSearch && matchesStatus;
   });
 
-  const getProductById = (id: number) => products.find((p) => p.id === id);
+  const getProductById = (id: string) => products.find((p) => p.id === id);
 
   return (
     <AdminLayout>
@@ -79,9 +90,10 @@ export default function AdminOrders() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">جميع الحالات</SelectItem>
-              <SelectItem value="new">جديد</SelectItem>
-              <SelectItem value="processing">قيد التنفيذ</SelectItem>
-              <SelectItem value="completed">مكتمل</SelectItem>
+              <SelectItem value="pending">قيد الانتظار</SelectItem>
+              <SelectItem value="confirmed">مؤكد</SelectItem>
+              <SelectItem value="shipped">تم الشحن</SelectItem>
+              <SelectItem value="delivered">تم التسليم</SelectItem>
               <SelectItem value="cancelled">ملغي</SelectItem>
             </SelectContent>
           </Select>
@@ -112,21 +124,22 @@ export default function AdminOrders() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-left">
-                      <p className="text-sm text-muted-foreground">{order.items.length} منتج</p>
+                      <p className="text-sm text-muted-foreground">{JSON.parse(order.items).length} منتج</p>
                       <p className="font-bold text-primary">{order.total} د.أ</p>
                     </div>
 
                     <Select
                       value={order.status}
-                      onValueChange={(v) => handleStatusChange(order.id, v as Order['status'])}
+                      onValueChange={(v) => handleStatusChange(order.id, v)}
                     >
                       <SelectTrigger className="w-32" data-testid={`order-status-${order.id}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="new">جديد</SelectItem>
-                        <SelectItem value="processing">قيد التنفيذ</SelectItem>
-                        <SelectItem value="completed">مكتمل</SelectItem>
+                        <SelectItem value="pending">قيد الانتظار</SelectItem>
+                        <SelectItem value="confirmed">مؤكد</SelectItem>
+                        <SelectItem value="shipped">تم الشحن</SelectItem>
+                        <SelectItem value="delivered">تم التسليم</SelectItem>
                         <SelectItem value="cancelled">ملغي</SelectItem>
                       </SelectContent>
                     </Select>
@@ -192,7 +205,7 @@ export default function AdminOrders() {
                 <div>
                   <h4 className="font-medium text-foreground mb-3">المنتجات</h4>
                   <div className="space-y-3">
-                    {selectedOrder.items.map((item, index) => {
+                    {JSON.parse(selectedOrder.items).map((item: any, index: number) => {
                       const product = getProductById(item.productId);
                       return (
                         <div key={index} className="flex items-center gap-3">

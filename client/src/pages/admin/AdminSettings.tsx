@@ -1,39 +1,57 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Save, Store, Globe, Phone, Mail, MapPin } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
+import { useSettings, useUpdateSettings } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminSettings() {
-  const { settings, setSettings } = useStore();
+  const { data: settings } = useSettings();
+  const updateSettings = useUpdateSettings();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
-    storeName: settings.storeName,
-    storeNameEn: settings.storeNameEn,
-    phone: settings.phone,
-    email: settings.email,
-    address: settings.address,
-    language: settings.language,
+    storeName: '',
+    storeDescription: '',
+    whatsapp: '',
+    email: '',
+    location: '',
+    currency: '',
   });
 
+  useEffect(() => {
+    if (settings) {
+      setFormData({
+        storeName: settings.storeName || '',
+        storeDescription: settings.storeDescription || '',
+        whatsapp: settings.whatsapp || '',
+        email: settings.email || '',
+        location: settings.location || '',
+        currency: settings.currency || '',
+      });
+    }
+  }, [settings]);
+
   const handleSave = () => {
-    setSettings({
-      ...settings,
+    updateSettings.mutate({
       storeName: formData.storeName,
-      storeNameEn: formData.storeNameEn,
-      phone: formData.phone,
+      storeDescription: formData.storeDescription,
+      whatsapp: formData.whatsapp,
       email: formData.email,
-      address: formData.address,
-      language: formData.language as 'ar' | 'en',
+      location: formData.location,
+      currency: formData.currency,
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم الحفظ', description: 'تم تحديث إعدادات المتجر' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في تحديث الإعدادات', variant: 'destructive' });
+      }
     });
-    toast({ title: 'تم الحفظ', description: 'تم تحديث إعدادات المتجر' });
   };
 
   return (
@@ -62,26 +80,23 @@ export default function AdminSettings() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="storeName">اسم المتجر (عربي)</Label>
-                  <Input
-                    id="storeName"
-                    value={formData.storeName}
-                    onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
-                    data-testid="store-name-input"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="storeNameEn">اسم المتجر (إنجليزي)</Label>
-                  <Input
-                    id="storeNameEn"
-                    value={formData.storeNameEn}
-                    onChange={(e) => setFormData({ ...formData, storeNameEn: e.target.value })}
-                    dir="ltr"
-                    data-testid="store-name-en-input"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="storeName">اسم المتجر</Label>
+                <Input
+                  id="storeName"
+                  value={formData.storeName}
+                  onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
+                  data-testid="store-name-input"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="storeDescription">وصف المتجر</Label>
+                <Input
+                  id="storeDescription"
+                  value={formData.storeDescription}
+                  onChange={(e) => setFormData({ ...formData, storeDescription: e.target.value })}
+                  data-testid="store-description-input"
+                />
               </div>
             </CardContent>
           </Card>
@@ -101,16 +116,16 @@ export default function AdminSettings() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="phone">رقم الهاتف</Label>
+                  <Label htmlFor="whatsapp">واتساب</Label>
                   <div className="relative">
                     <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      id="phone"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      id="whatsapp"
+                      value={formData.whatsapp}
+                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                       className="pr-10"
                       dir="ltr"
-                      data-testid="phone-input"
+                      data-testid="whatsapp-input"
                     />
                   </div>
                 </div>
@@ -130,52 +145,29 @@ export default function AdminSettings() {
                   </div>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="address">العنوان</Label>
-                <div className="relative">
-                  <MapPin className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="location">الموقع</Label>
+                  <div className="relative">
+                    <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="location"
+                      value={formData.location}
+                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      className="pr-10"
+                      data-testid="location-input"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="currency">العملة</Label>
                   <Input
-                    id="address"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="pr-10"
-                    data-testid="address-input"
+                    id="currency"
+                    value={formData.currency}
+                    onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                    data-testid="currency-input"
                   />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Globe className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle>إعدادات اللغة</CardTitle>
-                  <CardDescription>اللغة الافتراضية للمتجر</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label htmlFor="language">اللغة الافتراضية</Label>
-                <Select
-                  value={formData.language}
-                  onValueChange={(v) => setFormData({ ...formData, language: v as 'ar' | 'en' })}
-                >
-                  <SelectTrigger className="w-48" data-testid="language-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ar">العربية</SelectItem>
-                    <SelectItem value="en">English</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  هذا سيحدد اللغة الافتراضية لعرض المتجر للزوار
-                </p>
               </div>
             </CardContent>
           </Card>

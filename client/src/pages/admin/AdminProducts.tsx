@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, MoreVertical } from 'lucide-react';
-import { useStore, Product } from '@/lib/store-context';
+import { useProducts, useCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from '@/lib/queries';
+import type { Product } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +16,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminProducts() {
-  const { products, categories, addProduct, updateProduct, deleteProduct } = useStore();
+  const { data: products = [] } = useProducts();
+  const { data: categories = [] } = useCategories();
+  const createProduct = useCreateProduct();
+  const updateProductMutation = useUpdateProduct();
+  const deleteProductMutation = useDeleteProduct();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -23,129 +28,115 @@ export default function AdminProducts() {
 
   const [formData, setFormData] = useState({
     name: '',
-    nameEn: '',
     description: '',
-    descriptionEn: '',
     price: '',
-    originalPrice: '',
-    category: '',
+    categoryId: '',
     image: '',
-    stock: '',
     featured: false,
   });
 
   const resetForm = () => {
     setFormData({
       name: '',
-      nameEn: '',
       description: '',
-      descriptionEn: '',
       price: '',
-      originalPrice: '',
-      category: '',
+      categoryId: '',
       image: '',
-      stock: '',
       featured: false,
     });
   };
 
   const handleAddProduct = () => {
-    if (!formData.name || !formData.price || !formData.category) {
+    if (!formData.name || !formData.price || !formData.categoryId) {
       toast({ title: 'خطأ', description: 'يرجى ملء جميع الحقول المطلوبة', variant: 'destructive' });
       return;
     }
 
-    addProduct({
+    createProduct.mutate({
       name: formData.name,
-      nameEn: formData.nameEn,
       description: formData.description,
-      descriptionEn: formData.descriptionEn,
       price: Number(formData.price),
-      originalPrice: formData.originalPrice ? Number(formData.originalPrice) : undefined,
-      category: formData.category,
+      categoryId: formData.categoryId,
       image: formData.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400',
-      stock: Number(formData.stock) || 0,
       featured: formData.featured,
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم بنجاح', description: 'تمت إضافة المنتج' });
+        resetForm();
+        setIsAddDialogOpen(false);
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في إضافة المنتج', variant: 'destructive' });
+      }
     });
-
-    toast({ title: 'تم بنجاح', description: 'تمت إضافة المنتج' });
-    resetForm();
-    setIsAddDialogOpen(false);
   };
 
   const handleEditProduct = () => {
     if (!editingProduct) return;
 
-    updateProduct(editingProduct.id, {
-      name: formData.name,
-      nameEn: formData.nameEn,
-      description: formData.description,
-      descriptionEn: formData.descriptionEn,
-      price: Number(formData.price),
-      originalPrice: formData.originalPrice ? Number(formData.originalPrice) : undefined,
-      category: formData.category,
-      image: formData.image,
-      stock: Number(formData.stock),
-      featured: formData.featured,
+    updateProductMutation.mutate({
+      id: editingProduct.id,
+      data: {
+        name: formData.name,
+        description: formData.description,
+        price: Number(formData.price),
+        categoryId: formData.categoryId,
+        image: formData.image,
+        featured: formData.featured,
+      }
+    }, {
+      onSuccess: () => {
+        toast({ title: 'تم بنجاح', description: 'تم تحديث المنتج' });
+        setEditingProduct(null);
+        resetForm();
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في تحديث المنتج', variant: 'destructive' });
+      }
     });
-
-    toast({ title: 'تم بنجاح', description: 'تم تحديث المنتج' });
-    setEditingProduct(null);
-    resetForm();
   };
 
-  const handleDeleteProduct = (id: number) => {
-    deleteProduct(id);
-    toast({ title: 'تم الحذف', description: 'تم حذف المنتج' });
+  const handleDeleteProduct = (id: string) => {
+    deleteProductMutation.mutate(id, {
+      onSuccess: () => {
+        toast({ title: 'تم الحذف', description: 'تم حذف المنتج' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في حذف المنتج', variant: 'destructive' });
+      }
+    });
   };
 
   const openEditDialog = (product: Product) => {
     setEditingProduct(product);
     setFormData({
       name: product.name,
-      nameEn: product.nameEn,
       description: product.description,
-      descriptionEn: product.descriptionEn,
       price: product.price.toString(),
-      originalPrice: product.originalPrice?.toString() || '',
-      category: product.category,
+      categoryId: product.categoryId || '',
       image: product.image,
-      stock: product.stock.toString(),
-      featured: product.featured,
+      featured: product.featured || false,
     });
   };
 
   const filteredProducts = products.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.nameEn.toLowerCase().includes(searchQuery.toLowerCase())
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const ProductForm = () => (
     <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">اسم المنتج (عربي) *</Label>
-          <Input
-            id="name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            data-testid="product-name-input"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="nameEn">اسم المنتج (إنجليزي)</Label>
-          <Input
-            id="nameEn"
-            value={formData.nameEn}
-            onChange={(e) => setFormData({ ...formData, nameEn: e.target.value })}
-            dir="ltr"
-            data-testid="product-name-en-input"
-          />
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="name">اسم المنتج *</Label>
+        <Input
+          id="name"
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          data-testid="product-name-input"
+        />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">الوصف (عربي)</Label>
+        <Label htmlFor="description">الوصف</Label>
         <Textarea
           id="description"
           value={formData.description}
@@ -154,18 +145,7 @@ export default function AdminProducts() {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="descriptionEn">الوصف (إنجليزي)</Label>
-        <Textarea
-          id="descriptionEn"
-          value={formData.descriptionEn}
-          onChange={(e) => setFormData({ ...formData, descriptionEn: e.target.value })}
-          dir="ltr"
-          data-testid="product-description-en-input"
-        />
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="price">السعر *</Label>
           <Input
@@ -177,42 +157,6 @@ export default function AdminProducts() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="originalPrice">السعر الأصلي</Label>
-          <Input
-            id="originalPrice"
-            type="number"
-            value={formData.originalPrice}
-            onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
-            data-testid="product-original-price-input"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="stock">الكمية</Label>
-          <Input
-            id="stock"
-            type="number"
-            value={formData.stock}
-            onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-            data-testid="product-stock-input"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="category">التصنيف *</Label>
-          <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
-            <SelectTrigger data-testid="product-category-select">
-              <SelectValue placeholder="اختر التصنيف" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.slug}>{cat.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
           <Label htmlFor="image">رابط الصورة</Label>
           <Input
             id="image"
@@ -222,6 +166,20 @@ export default function AdminProducts() {
             data-testid="product-image-input"
           />
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="category">التصنيف *</Label>
+        <Select value={formData.categoryId} onValueChange={(v) => setFormData({ ...formData, categoryId: v })}>
+          <SelectTrigger data-testid="product-category-select">
+            <SelectValue placeholder="اختر التصنيف" />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((cat) => (
+              <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="flex items-center gap-2">
@@ -294,12 +252,6 @@ export default function AdminProducts() {
                     <p className="text-sm text-muted-foreground truncate">{product.description}</p>
                     <div className="flex items-center gap-4 mt-1">
                       <span className="text-sm font-medium text-primary">{product.price} د.أ</span>
-                      {product.originalPrice && (
-                        <span className="text-sm text-muted-foreground line-through">{product.originalPrice} د.أ</span>
-                      )}
-                      <Badge variant={product.stock > 5 ? 'secondary' : 'destructive'}>
-                        {product.stock} في المخزون
-                      </Badge>
                     </div>
                   </div>
 

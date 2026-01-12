@@ -11,7 +11,6 @@ import {
   LogOut
 } from 'lucide-react';
 import { useState, ReactNode } from 'react';
-import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
@@ -31,7 +30,6 @@ const navItems = [
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [location] = useLocation();
-  const { settings } = useStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const SidebarContent = () => (
@@ -39,10 +37,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <div className="p-6">
         <Link href="/admin">
           <span className="font-display text-2xl font-bold text-gradient-gold" data-testid="admin-logo">
-            {settings.storeName}
+            لوحة التحكم
           </span>
         </Link>
-        <p className="text-sm text-muted-foreground mt-1">لوحة التحكم</p>
+        <p className="text-sm text-muted-foreground mt-1">إدارة المتجر</p>
       </div>
 
       <Separator />
@@ -107,7 +105,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               </SheetContent>
             </Sheet>
             <span className="font-display text-xl font-bold text-gradient-gold">
-              {settings.storeName}
+              لوحة التحكم
             </span>
             <div className="w-10" />
           </div>

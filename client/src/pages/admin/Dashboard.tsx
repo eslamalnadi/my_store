@@ -1,12 +1,14 @@
 import { Package, ShoppingCart, DollarSign, TrendingUp, Users, Eye } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
+import { useProducts, useOrders, useCategories } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 
 export default function Dashboard() {
-  const { products, orders, categories } = useStore();
+  const { data: products = [] } = useProducts();
+  const { data: orders = [] } = useOrders();
+  const { data: categories = [] } = useCategories();
 
   const totalRevenue = orders
     .filter(o => o.status === 'completed')
@@ -14,7 +16,7 @@ export default function Dashboard() {
 
   const newOrders = orders.filter(o => o.status === 'new').length;
   const totalProducts = products.length;
-  const lowStockProducts = products.filter(p => p.stock <= 5).length;
+  const lowStockProducts = products.filter(p => (p as any).stock <= 5).length;
 
   const stats = [
     {
@@ -137,7 +139,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {products.filter(p => p.stock <= 5).slice(0, 5).map((product) => (
+                {products.filter(p => (p as any).stock <= 5).slice(0, 5).map((product) => (
                   <div
                     key={product.id}
                     className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
@@ -152,12 +154,12 @@ export default function Dashboard() {
                       <p className="font-medium text-foreground truncate">{product.name}</p>
                       <p className="text-sm text-muted-foreground">{product.price} د.أ</p>
                     </div>
-                    <Badge variant={product.stock === 0 ? 'destructive' : 'secondary'}>
-                      {product.stock === 0 ? 'نفد' : `${product.stock} متبقي`}
+                    <Badge variant={(product as any).stock === 0 ? 'destructive' : 'secondary'}>
+                      {(product as any).stock === 0 ? 'نفد' : `${(product as any).stock} متبقي`}
                     </Badge>
                   </div>
                 ))}
-                {products.filter(p => p.stock <= 5).length === 0 && (
+                {products.filter(p => (p as any).stock <= 5).length === 0 && (
                   <p className="text-muted-foreground text-center py-4">
                     جميع المنتجات متوفرة بكميات جيدة
                   </p>
