@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
+import { useProducts, useCategories } from '@/lib/queries';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { ProductCard } from '@/components/store/ProductCard';
@@ -13,7 +13,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { motion } from 'framer-motion';
 
 export default function Products() {
-  const { products, categories } = useStore();
+  const { data: products = [] } = useProducts();
+  const { data: categories = [] } = useCategories();
   const [location] = useLocation();
   const searchParams = new URLSearchParams(location.split('?')[1] || '');
   const categoryParam = searchParams.get('category');
@@ -22,7 +23,6 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || 'all');
   const [sortBy, setSortBy] = useState('newest');
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
-  const [showOnSale, setShowOnSale] = useState(false);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -35,14 +35,13 @@ export default function Products() {
     }
 
     if (selectedCategory && selectedCategory !== 'all') {
-      result = result.filter(p => p.category === selectedCategory);
+      const category = categories.find(c => c.slug === selectedCategory);
+      if (category) {
+        result = result.filter(p => p.categoryId === category.id);
+      }
     }
 
     result = result.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
-
-    if (showOnSale) {
-      result = result.filter(p => p.originalPrice && p.originalPrice > p.price);
-    }
 
     switch (sortBy) {
       case 'price-low':
@@ -55,21 +54,20 @@ export default function Products() {
         result.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
         break;
       default:
-        result.sort((a, b) => b.id - a.id);
+        break;
     }
 
     return result;
-  }, [products, searchQuery, selectedCategory, sortBy, priceRange, showOnSale]);
+  }, [products, categories, searchQuery, selectedCategory, sortBy, priceRange]);
 
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
     setSortBy('newest');
     setPriceRange([0, 1000]);
-    setShowOnSale(false);
   };
 
-  const hasActiveFilters = searchQuery || selectedCategory !== 'all' || showOnSale;
+  const hasActiveFilters = searchQuery || selectedCategory !== 'all';
 
   return (
     <div className="min-h-screen bg-background">
@@ -137,31 +135,10 @@ export default function Products() {
                   <SheetTitle>فلترة المنتجات</SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 space-y-6">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="sale-mobile"
-                      checked={showOnSale}
-                      onCheckedChange={(checked) => setShowOnSale(checked as boolean)}
-                    />
-                    <label htmlFor="sale-mobile" className="text-sm">
-                      العروض والخصومات فقط
-                    </label>
-                  </div>
+                  <p className="text-sm text-muted-foreground">استخدم الفلاتر لتصفية المنتجات</p>
                 </div>
               </SheetContent>
             </Sheet>
-
-            <div className="hidden lg:flex items-center gap-2">
-              <Checkbox
-                id="sale"
-                checked={showOnSale}
-                onCheckedChange={(checked) => setShowOnSale(checked as boolean)}
-                data-testid="sale-filter"
-              />
-              <label htmlFor="sale" className="text-sm text-muted-foreground">
-                العروض فقط
-              </label>
-            </div>
 
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground" data-testid="clear-filters">
