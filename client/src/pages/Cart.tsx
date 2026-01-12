@@ -1,21 +1,37 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
-import { ShoppingBag, Minus, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Minus, Plus, Trash2, ArrowRight, Phone, MapPin } from 'lucide-react';
 import { useStore } from '@/lib/store-context';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart, settings } = useStore();
+  const { toast } = useToast();
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shipping = subtotal > 300 ? 0 : 30;
   const total = subtotal + shipping;
 
   const handleCheckout = () => {
+    if (!customerPhone.trim()) {
+      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم الهاتف', variant: 'destructive' });
+      return;
+    }
+    if (!customerAddress.trim()) {
+      toast({ title: 'مطلوب', description: 'يرجى إدخال عنوان التوصيل', variant: 'destructive' });
+      return;
+    }
+
     const orderItems = cart.map(item => 
       `• ${item.product.name} (${item.quantity} قطعة) - ${item.product.price * item.quantity} د.أ`
     ).join('\n');
@@ -24,6 +40,8 @@ export default function Cart() {
       `المجموع الفرعي: ${subtotal} د.أ\n` +
       `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
       `الإجمالي: ${total} د.أ\n\n` +
+      `📱 رقم الهاتف: ${customerPhone}\n` +
+      `📍 عنوان التوصيل: ${customerAddress}\n\n` +
       `شكراً لكم 🙏`;
 
     const whatsappNumber = settings.whatsapp.replace(/[^0-9]/g, '');
@@ -189,7 +207,40 @@ export default function Cart() {
                 <span className="text-gradient-gold" data-testid="total">{total} د.أ</span>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
+                  <div className="relative">
+                    <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="phone"
+                      placeholder="07xxxxxxxx"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="pr-10"
+                      dir="ltr"
+                      data-testid="customer-phone"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address" className="text-sm font-medium">عنوان التوصيل *</Label>
+                  <div className="relative">
+                    <MapPin className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Textarea
+                      id="address"
+                      placeholder="المدينة، المنطقة، الشارع..."
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      className="pr-10 min-h-[80px]"
+                      data-testid="customer-address"
+                    />
+                  </div>
+                </div>
+
+                <Separator />
+
                 <div className="flex gap-2">
                   <Input placeholder="كود الخصم" className="flex-1" data-testid="coupon-input" />
                   <Button variant="outline" data-testid="apply-coupon">تطبيق</Button>
