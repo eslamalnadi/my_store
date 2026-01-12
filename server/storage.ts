@@ -1,11 +1,8 @@
 import {
-  users,
   categories,
   products,
   orders,
   settings,
-  type User,
-  type InsertUser,
   type Category,
   type InsertCategory,
   type Product,
@@ -19,10 +16,6 @@ import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
 
   // Category operations
   getAllCategories(): Promise<Category[]>;
@@ -54,22 +47,6 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // User operations
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
-  }
-
   // Category operations
   async getAllCategories(): Promise<Category[]> {
     return await db.select().from(categories);
