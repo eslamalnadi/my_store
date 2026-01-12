@@ -51,7 +51,7 @@ export default function Home() {
             <div className="flex flex-wrap gap-4">
               <Link href="/products">
                 <Button size="lg" className="bg-gradient-gold hover:opacity-90 text-background font-semibold px-8" data-testid="shop-now-button">
-                  تسوقي الآن
+                  تسوق الآن
                   <ArrowLeft className="mr-2 h-4 w-4" />
                 </Button>
               </Link>

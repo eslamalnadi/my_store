@@ -293,9 +293,9 @@ export default function AdminProducts() {
                     </div>
                     <p className="text-sm text-muted-foreground truncate">{product.description}</p>
                     <div className="flex items-center gap-4 mt-1">
-                      <span className="text-sm font-medium text-primary">{product.price} ر.س</span>
+                      <span className="text-sm font-medium text-primary">{product.price} د.أ</span>
                       {product.originalPrice && (
-                        <span className="text-sm text-muted-foreground line-through">{product.originalPrice} ر.س</span>
+                        <span className="text-sm text-muted-foreground line-through">{product.originalPrice} د.أ</span>
                       )}
                       <Badge variant={product.stock > 5 ? 'secondary' : 'destructive'}>
                         {product.stock} في المخزون

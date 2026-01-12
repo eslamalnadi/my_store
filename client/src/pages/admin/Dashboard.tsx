@@ -19,7 +19,7 @@ export default function Dashboard() {
   const stats = [
     {
       title: 'إجمالي المبيعات',
-      value: `${totalRevenue} ر.س`,
+      value: `${totalRevenue} د.أ`,
       icon: DollarSign,
       change: '+12%',
       positive: true,
@@ -120,7 +120,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-left">
                       {getStatusBadge(order.status)}
-                      <p className="text-sm font-medium text-foreground mt-1">{order.total} ر.س</p>
+                      <p className="text-sm font-medium text-foreground mt-1">{order.total} د.أ</p>
                     </div>
                   </div>
                 ))}
@@ -150,7 +150,7 @@ export default function Dashboard() {
                     />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-foreground truncate">{product.name}</p>
-                      <p className="text-sm text-muted-foreground">{product.price} ر.س</p>
+                      <p className="text-sm text-muted-foreground">{product.price} د.أ</p>
                     </div>
                     <Badge variant={product.stock === 0 ? 'destructive' : 'secondary'}>
                       {product.stock === 0 ? 'نفد' : `${product.stock} متبقي`}

@@ -28,11 +28,11 @@ export default function Cart() {
               سلة التسوق فارغة
             </h1>
             <p className="text-muted-foreground mb-8">
-              لم تضيفي أي منتجات بعد. تصفحي مجموعتنا المميزة!
+              لم تضف أي منتجات بعد. تصفح مجموعتنا المميزة!
             </p>
             <Link href="/products">
               <Button size="lg" className="bg-gradient-gold text-background" data-testid="continue-shopping">
-                تصفحي المنتجات
+                تصفح المنتجات
               </Button>
             </Link>
           </div>
@@ -87,7 +87,7 @@ export default function Cart() {
                       </h3>
                     </Link>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {item.product.price} ر.س / قطعة
+                      {item.product.price} د.أ / قطعة
                     </p>
 
                     <div className="flex items-center justify-between mt-3">
@@ -116,7 +116,7 @@ export default function Cart() {
 
                       <div className="flex items-center gap-4">
                         <span className="font-semibold text-primary">
-                          {item.product.price * item.quantity} ر.س
+                          {item.product.price * item.quantity} د.أ
                         </span>
                         <Button
                           variant="ghost"
@@ -151,17 +151,17 @@ export default function Cart() {
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">المجموع الفرعي</span>
-                  <span className="text-foreground" data-testid="subtotal">{subtotal} ر.س</span>
+                  <span className="text-foreground" data-testid="subtotal">{subtotal} د.أ</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">التوصيل</span>
                   <span className="text-foreground" data-testid="shipping">
-                    {shipping === 0 ? 'مجاني' : `${shipping} ر.س`}
+                    {shipping === 0 ? 'مجاني' : `${shipping} د.أ`}
                   </span>
                 </div>
                 {shipping > 0 && (
                   <p className="text-xs text-primary">
-                    أضيفي {300 - subtotal} ر.س للحصول على شحن مجاني
+                    أضف {300 - subtotal} د.أ للحصول على شحن مجاني
                   </p>
                 )}
               </div>
@@ -170,7 +170,7 @@ export default function Cart() {
 
               <div className="flex justify-between text-lg font-bold mb-6">
                 <span className="text-foreground">الإجمالي</span>
-                <span className="text-gradient-gold" data-testid="total">{total} ر.س</span>
+                <span className="text-gradient-gold" data-testid="total">{total} د.أ</span>
               </div>
 
               <div className="space-y-3">

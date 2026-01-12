@@ -118,11 +118,11 @@ export default function ProductDetail() {
 
             <div className="flex items-center gap-4 mb-6">
               <span className="text-3xl font-bold text-gradient-gold" data-testid="product-detail-price">
-                {product.price} ر.س
+                {product.price} د.أ
               </span>
               {hasDiscount && (
                 <span className="text-lg text-muted-foreground line-through" data-testid="product-detail-original-price">
-                  {product.originalPrice} ر.س
+                  {product.originalPrice} د.أ
                 </span>
               )}
             </div>

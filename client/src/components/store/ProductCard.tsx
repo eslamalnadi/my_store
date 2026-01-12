@@ -69,11 +69,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-bold text-primary text-lg" data-testid={`product-price-${product.id}`}>
-              {product.price} ر.س
+              {product.price} د.أ
             </span>
             {hasDiscount && (
               <span className="text-sm text-muted-foreground line-through" data-testid={`product-original-price-${product.id}`}>
-                {product.originalPrice} ر.س
+                {product.originalPrice} د.أ
               </span>
             )}
           </div>

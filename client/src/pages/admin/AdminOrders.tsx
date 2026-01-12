@@ -113,7 +113,7 @@ export default function AdminOrders() {
                   <div className="flex items-center gap-4">
                     <div className="text-left">
                       <p className="text-sm text-muted-foreground">{order.items.length} منتج</p>
-                      <p className="font-bold text-primary">{order.total} ر.س</p>
+                      <p className="font-bold text-primary">{order.total} د.أ</p>
                     </div>
 
                     <Select
@@ -208,11 +208,11 @@ export default function AdminOrders() {
                               {product?.name || `منتج #${item.productId}`}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {item.quantity} × {item.price} ر.س
+                              {item.quantity} × {item.price} د.أ
                             </p>
                           </div>
                           <span className="font-medium text-foreground">
-                            {item.quantity * item.price} ر.س
+                            {item.quantity * item.price} د.أ
                           </span>
                         </div>
                       );
@@ -224,7 +224,7 @@ export default function AdminOrders() {
 
                 <div className="flex justify-between items-center text-lg font-bold">
                   <span className="text-foreground">الإجمالي</span>
-                  <span className="text-primary">{selectedOrder.total} ر.س</span>
+                  <span className="text-primary">{selectedOrder.total} د.أ</span>
                 </div>
               </div>
             )}

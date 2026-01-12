@@ -195,13 +195,13 @@ const initialOrders: Order[] = [
 const initialSettings: StoreSettings = {
   storeName: 'السفيرة',
   storeNameEn: 'Al-Safira',
-  phone: '+966501234567',
+  phone: '0788106614',
   email: 'info@alsafira.com',
-  address: 'الرياض، المملكة العربية السعودية',
+  address: 'عمان، الأردن',
   instagram: 'https://instagram.com/alsafira',
   facebook: 'https://facebook.com/alsafira',
   tiktok: 'https://tiktok.com/@alsafira',
-  whatsapp: '+966501234567',
+  whatsapp: '0788106614',
   language: 'ar',
 };
 
