@@ -15,10 +15,6 @@ export function Navbar() {
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
     { href: '/products', label: 'المنتجات' },
-    ...categories.slice(0, 4).map(cat => ({
-      href: `/products?category=${cat.slug}`,
-      label: cat.name,
-    })),
   ];
 
   return (
