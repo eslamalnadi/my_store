@@ -16,8 +16,15 @@ export function Navbar() {
     { href: '/', label: 'الرئيسية' },
     { href: '/products', label: 'المنتجات' },
     { href: '/cart', label: 'السلة' },
-    { href: '/#contact', label: 'تواصل معنا' },
   ];
+
+  const scrollToContact = () => {
+    const contactSection = document.getElementById('contact');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    setMobileMenuOpen(false);
+  };
 
   return (
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
@@ -42,6 +49,13 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <button
+              onClick={scrollToContact}
+              className="text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
+              data-testid="nav-link-contact"
+            >
+              تواصل معنا
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -91,6 +105,13 @@ export function Navbar() {
                         {link.label}
                       </Link>
                     ))}
+                    <button
+                      onClick={scrollToContact}
+                      className="text-lg font-medium transition-colors hover:text-primary text-foreground text-right"
+                      data-testid="mobile-nav-link-contact"
+                    >
+                      تواصل معنا
+                    </button>
                   </div>
                 </div>
               </SheetContent>
