@@ -15,6 +15,8 @@ export function Navbar() {
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
     { href: '/products', label: 'المنتجات' },
+    { href: '/cart', label: 'السلة' },
+    { href: '/#contact', label: 'تواصل معنا' },
   ];
 
   return (
