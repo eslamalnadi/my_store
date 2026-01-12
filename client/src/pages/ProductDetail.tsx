@@ -2,6 +2,7 @@ import { useParams, Link } from 'wouter';
 import { ShoppingBag, Heart, Share2, Minus, Plus, ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
+import { useProducts, useCategories } from '@/lib/queries';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { ProductCard } from '@/components/store/ProductCard';
@@ -12,13 +13,15 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
-  const { products, addToCart, categories } = useStore();
+  const { addToCart } = useStore();
+  const { data: products = [] } = useProducts();
+  const { data: categories = [] } = useCategories();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
 
-  const product = products.find(p => p.id === Number(id));
+  const product = products.find(p => p.id === id);
   const relatedProducts = products
-    .filter(p => p.category === product?.category && p.id !== product?.id)
+    .filter(p => p.categoryId === product?.categoryId && p.id !== product?.id)
     .slice(0, 4);
 
   if (!product) {
@@ -39,11 +42,7 @@ export default function ProductDetail() {
     );
   }
 
-  const category = categories.find(c => c.slug === product.category);
-  const hasDiscount = product.originalPrice && product.originalPrice > product.price;
-  const discountPercent = hasDiscount
-    ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
-    : 0;
+  const category = categories.find(c => c.id === product.categoryId);
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
@@ -89,11 +88,6 @@ export default function ProductDetail() {
                 data-testid="product-detail-image"
               />
             </div>
-            {hasDiscount && (
-              <Badge className="absolute top-4 right-4 bg-destructive text-destructive-foreground text-sm px-3 py-1">
-                خصم {discountPercent}%
-              </Badge>
-            )}
           </motion.div>
 
           <motion.div
@@ -113,18 +107,12 @@ export default function ProductDetail() {
               <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2" data-testid="product-detail-name">
                 {product.name}
               </h1>
-              <p className="text-muted-foreground text-sm">{product.nameEn}</p>
             </div>
 
             <div className="flex items-center gap-4 mb-6">
               <span className="text-3xl font-bold text-gradient-gold" data-testid="product-detail-price">
                 {product.price} د.أ
               </span>
-              {hasDiscount && (
-                <span className="text-lg text-muted-foreground line-through" data-testid="product-detail-original-price">
-                  {product.originalPrice} د.أ
-                </span>
-              )}
             </div>
 
             <p className="text-foreground leading-relaxed mb-6" data-testid="product-detail-description">
@@ -132,18 +120,10 @@ export default function ProductDetail() {
             </p>
 
             <div className="flex items-center gap-2 mb-6">
-              {product.stock > 0 ? (
-                <>
-                  <Check className="h-4 w-4 text-green-500" />
-                  <span className="text-sm text-green-600" data-testid="product-stock-status">
-                    متوفر في المخزون ({product.stock} قطعة)
-                  </span>
-                </>
-              ) : (
-                <span className="text-sm text-destructive" data-testid="product-stock-status">
-                  غير متوفر حالياً
-                </span>
-              )}
+              <Check className="h-4 w-4 text-green-500" />
+              <span className="text-sm text-green-600" data-testid="product-stock-status">
+                متوفر
+              </span>
             </div>
 
             <div className="flex items-center gap-4 mb-6">
@@ -164,8 +144,8 @@ export default function ProductDetail() {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
-                  onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                  disabled={quantity >= product.stock}
+                  onClick={() => setQuantity(Math.min(10, quantity + 1))}
+                  disabled={quantity >= 10}
                   data-testid="increase-quantity"
                 >
                   <Plus className="h-4 w-4" />
@@ -178,7 +158,6 @@ export default function ProductDetail() {
                 size="lg"
                 className="flex-1 bg-gradient-gold text-background hover:opacity-90"
                 onClick={handleAddToCart}
-                disabled={product.stock === 0}
                 data-testid="add-to-cart-button"
               >
                 <ShoppingBag className="ml-2 h-5 w-5" />
