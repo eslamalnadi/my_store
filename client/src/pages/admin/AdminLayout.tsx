@@ -8,12 +8,16 @@ import {
   Share2,
   Menu,
   ArrowRight,
-  LogOut
+  LogOut,
+  Lock
 } from 'lucide-react';
-import { useState, ReactNode } from 'react';
+import { useState, ReactNode, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -31,6 +35,111 @@ const navItems = [
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    checkAdminStatus();
+  }, []);
+
+  const checkAdminStatus = async () => {
+    try {
+      const res = await fetch('/api/admin/check');
+      const data = await res.json();
+      setIsAdmin(data.isAdmin);
+    } catch (error) {
+      setIsAdmin(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      
+      if (res.ok) {
+        setIsAdmin(true);
+        setPassword('');
+        toast({ title: 'تم تسجيل الدخول بنجاح' });
+      } else {
+        toast({ title: 'الرقم السري غير صحيح', variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: 'حدث خطأ', variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      setIsAdmin(false);
+      toast({ title: 'تم تسجيل الخروج' });
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
+
+  if (isAdmin === null) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">جاري التحميل...</div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4" dir="rtl">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+              <Lock className="w-6 h-6 text-primary" />
+            </div>
+            <CardTitle className="text-2xl font-display">لوحة تحكم السفيرة</CardTitle>
+            <p className="text-muted-foreground mt-2">أدخل الرقم السري للدخول</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <Input
+                type="password"
+                placeholder="الرقم السري"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="text-center text-lg"
+                data-testid="admin-password-input"
+                autoFocus
+              />
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={isLoading || !password}
+                data-testid="admin-login-button"
+              >
+                {isLoading ? 'جاري الدخول...' : 'دخول'}
+              </Button>
+            </form>
+            <div className="mt-4 text-center">
+              <Link href="/">
+                <Button variant="ghost" size="sm">
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                  العودة للمتجر
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
@@ -77,7 +186,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             عرض المتجر
           </Button>
         </Link>
-        <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive" data-testid="logout-button">
+        <Button 
+          variant="ghost" 
+          className="w-full justify-start text-destructive hover:text-destructive" 
+          data-testid="logout-button"
+          onClick={handleLogout}
+        >
           <LogOut className="ml-2 h-4 w-4" />
           تسجيل الخروج
         </Button>
