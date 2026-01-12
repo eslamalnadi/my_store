@@ -15,6 +15,22 @@ export default function Cart() {
   const shipping = subtotal > 300 ? 0 : 30;
   const total = subtotal + shipping;
 
+  const handleCheckout = () => {
+    const orderItems = cart.map(item => 
+      `• ${item.product.name} (${item.quantity} قطعة) - ${item.product.price * item.quantity} د.أ`
+    ).join('\n');
+
+    const message = `مرحباً، أريد طلب المنتجات التالية:\n\n${orderItems}\n\n` +
+      `المجموع الفرعي: ${subtotal} د.أ\n` +
+      `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
+      `الإجمالي: ${total} د.أ\n\n` +
+      `شكراً لكم 🙏`;
+
+    const whatsappNumber = settings.whatsapp.replace(/[^0-9]/g, '');
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
   if (cart.length === 0) {
     return (
       <div className="min-h-screen bg-background">
@@ -179,12 +195,17 @@ export default function Cart() {
                   <Button variant="outline" data-testid="apply-coupon">تطبيق</Button>
                 </div>
 
-                <Button size="lg" className="w-full bg-gradient-gold text-background hover:opacity-90" data-testid="checkout-button">
-                  إتمام الطلب
+                <Button 
+                  size="lg" 
+                  className="w-full bg-gradient-gold text-background hover:opacity-90" 
+                  onClick={handleCheckout}
+                  data-testid="checkout-button"
+                >
+                  إتمام الطلب عبر واتساب
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground mt-4">
-                  للطلب تواصلي معنا عبر واتساب على الرقم {settings.whatsapp}
+                  سيتم إرسال طلبك عبر واتساب للتأكيد
                 </p>
               </div>
             </div>
