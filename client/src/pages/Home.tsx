@@ -1,16 +1,22 @@
 import { Link } from 'wouter';
 import { ArrowLeft, Sparkles, Truck, Shield, RefreshCw } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { ProductCard } from '@/components/store/ProductCard';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import heroImage from '@assets/generated_images/luxury_accessories_hero_image.png';
+import { useSettings, useFeaturedProducts, useCategories, useProducts } from '@/lib/queries';
 
 export default function Home() {
-  const { products, categories, settings } = useStore();
-  const featuredProducts = products.filter(p => p.featured).slice(0, 4);
+  const { data: settings } = useSettings();
+  const { data: featuredProducts = [] } = useFeaturedProducts();
+  const { data: categories = [] } = useCategories();
+  const { data: allProducts = [] } = useProducts();
+
+  if (!settings) {
+    return <div>Loading...</div>;
+  }
 
   const features = [
     { icon: Sparkles, title: 'جودة عالية', description: 'منتجات مختارة بعناية' },
@@ -117,7 +123,7 @@ export default function Home() {
                         {category.name}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {category.productCount} منتج
+                        {allProducts.filter(p => p.categoryId === category.id).length} منتج
                       </p>
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-right" />

@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useSettings } from '@/lib/queries';
 
 export function Navbar() {
   const [location] = useLocation();
-  const { cart, settings, categories } = useStore();
+  const { cart } = useStore();
+  const { data: settings } = useSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -32,7 +34,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           <Link href="/" className="flex items-center gap-2">
             <span className="font-display text-2xl lg:text-3xl font-bold text-gradient-gold" data-testid="logo-text">
-              {settings.storeName}
+              {settings?.storeName || 'السفيرة'}
             </span>
           </Link>
 

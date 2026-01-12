@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import { Instagram, Facebook, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
-import { useStore } from '@/lib/store-context';
+import { useSettings, useCategories } from '@/lib/queries';
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -11,7 +11,8 @@ function TikTokIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
-  const { settings, categories } = useStore();
+  const { data: settings } = useSettings();
+  const { data: categories = [] } = useCategories();
 
   return (
     <footer id="contact" className="bg-card border-t border-border mt-20">
@@ -20,7 +21,7 @@ export function Footer() {
           
           <div className="lg:col-span-1">
             <span className="font-display text-3xl font-bold text-gradient-gold" data-testid="footer-logo">
-              {settings.storeName}
+              {settings?.storeName || 'السفيرة'}
             </span>
             <h3 className="font-semibold text-foreground mt-6 mb-3">من نحن</h3>
             <p className="text-muted-foreground text-sm leading-relaxed">
@@ -31,7 +32,7 @@ export function Footer() {
           <div>
             <h3 className="font-semibold text-foreground mb-4">تابعنا على السوشال ميديا</h3>
             <div className="space-y-4">
-              {settings.instagram && (
+              {settings?.instagram && (
                 <a
                   href={settings.instagram}
                   target="_blank"
@@ -45,7 +46,7 @@ export function Footer() {
                   <span className="text-sm">انستغرام</span>
                 </a>
               )}
-              {settings.facebook && (
+              {settings?.facebook && (
                 <a
                   href={settings.facebook}
                   target="_blank"
@@ -59,21 +60,7 @@ export function Footer() {
                   <span className="text-sm">فيسبوك</span>
                 </a>
               )}
-              {settings.tiktok && (
-                <a
-                  href={settings.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors group"
-                  data-testid="social-tiktok"
-                >
-                  <div className="p-2 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
-                    <TikTokIcon className="h-5 w-5" />
-                  </div>
-                  <span className="text-sm">تيك توك</span>
-                </a>
-              )}
-              {settings.whatsapp && (
+              {settings?.whatsapp && (
                 <a
                   href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
                   target="_blank"
@@ -125,31 +112,37 @@ export function Footer() {
           <div>
             <h3 className="font-semibold text-foreground mb-4">تواصل معنا</h3>
             <ul className="space-y-4">
-              <li className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-muted">
-                  <Phone className="h-4 w-4 text-primary" />
-                </div>
-                <span className="text-sm text-muted-foreground" data-testid="contact-phone">{settings.phone}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-muted">
-                  <Mail className="h-4 w-4 text-primary" />
-                </div>
-                <span className="text-sm text-muted-foreground" data-testid="contact-email">{settings.email}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-muted">
-                  <MapPin className="h-4 w-4 text-primary" />
-                </div>
-                <span className="text-sm text-muted-foreground" data-testid="contact-address">{settings.address}</span>
-              </li>
+              {settings?.whatsapp && (
+                <li className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-muted">
+                    <Phone className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm text-muted-foreground" data-testid="contact-phone">{settings.whatsapp}</span>
+                </li>
+              )}
+              {settings?.email && (
+                <li className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-muted">
+                    <Mail className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm text-muted-foreground" data-testid="contact-email">{settings.email}</span>
+                </li>
+              )}
+              {settings?.location && (
+                <li className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-muted">
+                    <MapPin className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm text-muted-foreground" data-testid="contact-address">{settings.location}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
         <div className="border-t border-border mt-12 pt-8 text-center">
           <p className="text-muted-foreground text-sm" data-testid="copyright">
-            © {new Date().getFullYear()} {settings.storeName}. جميع الحقوق محفوظة.
+            © {new Date().getFullYear()} {settings?.storeName || 'السفيرة'}. جميع الحقوق محفوظة.
           </p>
         </div>
       </div>

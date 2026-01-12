@@ -11,18 +11,21 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
+import { useSettings, useCreateOrder } from '@/lib/queries';
 
 export default function Cart() {
-  const { cart, updateCartQuantity, removeFromCart, clearCart, settings } = useStore();
+  const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
+  const { data: settings } = useSettings();
   const { toast } = useToast();
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const createOrder = useCreateOrder();
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shipping = subtotal > 300 ? 0 : 30;
   const total = subtotal + shipping;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!customerPhone.trim()) {
       toast({ title: 'مطلوب', description: 'يرجى إدخال رقم الهاتف', variant: 'destructive' });
       return;
@@ -30,6 +33,28 @@ export default function Cart() {
     if (!customerAddress.trim()) {
       toast({ title: 'مطلوب', description: 'يرجى إدخال عنوان التوصيل', variant: 'destructive' });
       return;
+    }
+    if (!settings) return;
+
+    // Save order to database
+    try {
+      await createOrder.mutateAsync({
+        customerName: 'عميل',
+        customerPhone,
+        customerAddress,
+        items: JSON.stringify(cart.map(item => ({
+          productId: item.product.id,
+          productName: item.product.name,
+          quantity: item.quantity,
+          price: item.product.price,
+        }))),
+        subtotal,
+        shipping,
+        total,
+        status: 'pending',
+      });
+    } catch (error) {
+      console.error('Failed to save order:', error);
     }
 
     const orderItems = cart.map(item => 
@@ -47,6 +72,8 @@ export default function Cart() {
     const whatsappNumber = settings.whatsapp.replace(/[^0-9]/g, '');
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
+    
+    clearCart();
   };
 
   if (cart.length === 0) {
