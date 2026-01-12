@@ -185,16 +185,20 @@ export default function Home() {
               تابعينا على وسائل التواصل الاجتماعي للحصول على أحدث العروض والتشكيلات الجديدة
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <a href={settings.instagram} target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" className="border-primary/30" data-testid="cta-instagram">
-                  تابعينا على انستغرام
-                </Button>
-              </a>
-              <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer">
-                <Button className="bg-gradient-gold text-background" data-testid="cta-whatsapp">
-                  تواصلي معنا واتساب
-                </Button>
-              </a>
+              {settings.instagram && (
+                <a href={settings.instagram} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="border-primary/30" data-testid="cta-instagram">
+                    تابعينا على انستغرام
+                  </Button>
+                </a>
+              )}
+              {settings.whatsapp && (
+                <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer">
+                  <Button className="bg-gradient-gold text-background" data-testid="cta-whatsapp">
+                    تواصلي معنا واتساب
+                  </Button>
+                </a>
+              )}
             </div>
           </motion.div>
         </div>

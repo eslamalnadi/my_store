@@ -168,7 +168,7 @@ export default function Cart() {
                           size="icon"
                           className="h-7 w-7"
                           onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
-                          disabled={item.quantity >= item.product.stock}
+                          disabled={item.quantity >= 10}
                           data-testid={`increase-${item.product.id}`}
                         >
                           <Plus className="h-3 w-3" />

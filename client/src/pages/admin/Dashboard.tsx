@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, DollarSign, TrendingUp, Users, Eye } from 'lucide-react';
+import { Package, ShoppingCart, DollarSign, TrendingUp, Star } from 'lucide-react';
 import { useProducts, useOrders, useCategories } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,31 +14,31 @@ export default function Dashboard() {
     .filter(o => o.status === 'completed')
     .reduce((acc, o) => acc + o.total, 0);
 
-  const newOrders = orders.filter(o => o.status === 'new').length;
+  const newOrders = orders.filter(o => o.status === 'new' || o.status === 'pending').length;
   const totalProducts = products.length;
-  const lowStockProducts = products.filter(p => (p as any).stock <= 5).length;
+  const featuredProducts = products.filter(p => p.featured).length;
 
   const stats = [
     {
       title: 'إجمالي المبيعات',
       value: `${totalRevenue} د.أ`,
       icon: DollarSign,
-      change: '+12%',
+      change: `${orders.length} طلب`,
       positive: true,
     },
     {
       title: 'الطلبات الجديدة',
       value: newOrders.toString(),
       icon: ShoppingCart,
-      change: '+5',
+      change: 'بانتظار المعالجة',
       positive: true,
     },
     {
       title: 'المنتجات',
       value: totalProducts.toString(),
       icon: Package,
-      change: `${lowStockProducts} منخفض`,
-      positive: false,
+      change: `${featuredProducts} مميز`,
+      positive: true,
     },
     {
       title: 'التصنيفات',
@@ -133,17 +133,17 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                منتجات منخفضة المخزون
+                <Star className="h-5 w-5" />
+                المنتجات المميزة
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {products.filter(p => (p as any).stock <= 5).slice(0, 5).map((product) => (
+                {products.filter(p => p.featured).slice(0, 5).map((product) => (
                   <div
                     key={product.id}
                     className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
-                    data-testid={`low-stock-${product.id}`}
+                    data-testid={`featured-product-${product.id}`}
                   >
                     <img
                       src={product.image}
@@ -154,14 +154,14 @@ export default function Dashboard() {
                       <p className="font-medium text-foreground truncate">{product.name}</p>
                       <p className="text-sm text-muted-foreground">{product.price} د.أ</p>
                     </div>
-                    <Badge variant={(product as any).stock === 0 ? 'destructive' : 'secondary'}>
-                      {(product as any).stock === 0 ? 'نفد' : `${(product as any).stock} متبقي`}
+                    <Badge className="bg-primary/20 text-primary border-primary/30">
+                      مميز
                     </Badge>
                   </div>
                 ))}
-                {products.filter(p => (p as any).stock <= 5).length === 0 && (
+                {products.filter(p => p.featured).length === 0 && (
                   <p className="text-muted-foreground text-center py-4">
-                    جميع المنتجات متوفرة بكميات جيدة
+                    لا توجد منتجات مميزة
                   </p>
                 )}
               </div>

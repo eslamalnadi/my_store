@@ -91,7 +91,7 @@ export function Navbar() {
               <SheetContent side="right" className="w-80">
                 <div className="flex flex-col gap-6 mt-8">
                   <span className="font-display text-2xl font-bold text-gradient-gold">
-                    {settings.storeName}
+                    {settings?.storeName || 'السفيرة'}
                   </span>
                   <div className="flex flex-col gap-4">
                     {navLinks.map((link) => (
