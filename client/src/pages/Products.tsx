@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useProducts, useCategories } from '@/lib/queries';
@@ -23,6 +23,10 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || 'all');
   const [sortBy, setSortBy] = useState('newest');
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+
+  useEffect(() => {
+    setSelectedCategory(categoryParam || 'all');
+  }, [categoryParam]);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
