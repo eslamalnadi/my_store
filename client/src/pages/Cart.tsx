@@ -17,7 +17,18 @@ export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
   const { data: settings } = useSettings();
   const { toast } = useToast();
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('07');
+  
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    if (!value.startsWith('07')) {
+      value = '07' + value.replace(/^0?7?/, '');
+    }
+    const digitsOnly = value.replace(/\D/g, '');
+    if (digitsOnly.length <= 10) {
+      setCustomerPhone(digitsOnly);
+    }
+  };
   const [customerAddress, setCustomerAddress] = useState('');
   const createOrder = useCreateOrder();
 
@@ -26,8 +37,8 @@ export default function Cart() {
   const total = subtotal + shipping;
 
   const handleCheckout = async () => {
-    if (!customerPhone.trim()) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم الهاتف', variant: 'destructive' });
+    if (customerPhone.length !== 10 || !customerPhone.startsWith('07')) {
+      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (10 أرقام يبدأ بـ 07)', variant: 'destructive' });
       return;
     }
     if (!customerAddress.trim()) {
@@ -255,11 +266,15 @@ export default function Cart() {
                       id="phone"
                       placeholder="07xxxxxxxx"
                       value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      onChange={handlePhoneChange}
                       className="pr-10"
                       dir="ltr"
+                      maxLength={10}
                       data-testid="customer-phone"
                     />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      يجب أن يكون الرقم 10 أرقام ويبدأ بـ 07
+                    </p>
                   </div>
                 </div>
 
