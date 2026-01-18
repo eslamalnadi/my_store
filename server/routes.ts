@@ -298,8 +298,8 @@ export async function registerRoutes(
       try {
         const items = JSON.parse(data.items);
         for (const item of items) {
-          if (item.productId && item.color && item.quantity) {
-            await storage.reduceVariantStock(item.productId, item.color, item.quantity);
+          if (item.productId && item.quantity && (item.color || item.size)) {
+            await storage.reduceVariantStock(item.productId, item.color || null, item.size || null, item.quantity);
           }
         }
       } catch (e) {

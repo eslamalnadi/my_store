@@ -39,9 +39,9 @@ export interface IStorage {
 
   // Product Variant operations
   getProductVariants(productId: string): Promise<ProductVariant[]>;
-  setProductVariants(productId: string, variants: { color: string; stock: number }[]): Promise<ProductVariant[]>;
+  setProductVariants(productId: string, variants: { color?: string | null; size?: string | null; stock: number }[]): Promise<ProductVariant[]>;
   updateProductStock(productId: string): Promise<void>;
-  reduceVariantStock(productId: string, color: string, quantity: number): Promise<boolean>;
+  reduceVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
 
   // Order operations
   getAllOrders(): Promise<Order[]>;
@@ -132,7 +132,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(productVariants).where(eq(productVariants.productId, productId));
   }
 
-  async setProductVariants(productId: string, variants: { color: string; stock: number }[]): Promise<ProductVariant[]> {
+  async setProductVariants(productId: string, variants: { color?: string | null; size?: string | null; stock: number }[]): Promise<ProductVariant[]> {
     // Delete existing variants
     await db.delete(productVariants).where(eq(productVariants.productId, productId));
     
@@ -144,7 +144,8 @@ export class DatabaseStorage implements IStorage {
     const newVariants = await db.insert(productVariants).values(
       variants.map(v => ({
         productId,
-        color: v.color,
+        color: v.color || null,
+        size: v.size || null,
         stock: v.stock,
       }))
     ).returning();
@@ -161,9 +162,9 @@ export class DatabaseStorage implements IStorage {
     await db.update(products).set({ stock: totalStock }).where(eq(products.id, productId));
   }
 
-  async reduceVariantStock(productId: string, color: string, quantity: number): Promise<boolean> {
+  async reduceVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean> {
     const variants = await this.getProductVariants(productId);
-    const variant = variants.find(v => v.color === color);
+    const variant = variants.find(v => v.color === color && v.size === size);
     
     if (!variant || variant.stock < quantity) {
       return false;

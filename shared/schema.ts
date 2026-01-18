@@ -50,11 +50,12 @@ export const insertProductSchema = createInsertSchema(products).omit({
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
 
-// Product Variants table (for color-specific stock)
+// Product Variants table (for color/size-specific stock)
 export const productVariants = pgTable("product_variants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   productId: varchar("product_id").references(() => products.id, { onDelete: 'cascade' }).notNull(),
-  color: text("color").notNull(),
+  color: text("color"),
+  size: text("size"),
   stock: integer("stock").default(0).notNull(),
 });
 
