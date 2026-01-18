@@ -46,14 +46,9 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="max-w-xl mr-auto"
           >
-            <h1 className="font-display text-4xl lg:text-6xl font-bold leading-tight mb-6" data-testid="hero-title">
+            <h1 className="font-display text-4xl lg:text-6xl font-bold leading-tight mb-8" data-testid="hero-title">
               <span className="text-gradient-gold">{settings.storeName}</span>
-              <br />
-              <span className="text-foreground">للإكسسوارات الفاخرة</span>
             </h1>
-            <p className="text-lg text-muted-foreground mb-8 leading-relaxed" data-testid="hero-description">
-              اكتشفي تشكيلتنا المميزة من أرقى الإكسسوارات والمجوهرات. قطع فريدة تضيف لمسة أناقة لإطلالتك.
-            </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/products">
                 <Button size="lg" className="bg-gradient-gold hover:opacity-90 text-background font-semibold px-8" data-testid="shop-now-button">
@@ -99,10 +94,9 @@ export default function Home() {
       <section className="py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4" data-testid="categories-title">
-              تصفحي حسب التصنيف
+            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground" data-testid="categories-title">
+              التصنيفات
             </h2>
-            <p className="text-muted-foreground">اختاري من تشكيلتنا المتنوعة</p>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
@@ -139,10 +133,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-12">
             <div>
-              <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2" data-testid="featured-products-title">
+              <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground" data-testid="featured-products-title">
                 منتجات مميزة
               </h2>
-              <p className="text-muted-foreground">أحدث وأفضل الإكسسوارات لدينا</p>
             </div>
             <Link href="/products">
               <Button variant="outline" className="hidden sm:flex" data-testid="view-all-button">
@@ -178,24 +171,21 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="bg-gradient-to-br from-primary/10 via-card to-primary/5 rounded-2xl p-8 lg:p-12 border border-primary/20"
           >
-            <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground mb-4" data-testid="cta-title">
-              انضمي لعائلة السفيرة
+            <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground mb-6" data-testid="cta-title">
+              تابعينا
             </h2>
-            <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-              تابعينا على وسائل التواصل الاجتماعي للحصول على أحدث العروض والتشكيلات الجديدة
-            </p>
             <div className="flex flex-wrap justify-center gap-4">
               {settings.instagram && (
                 <a href={settings.instagram} target="_blank" rel="noopener noreferrer">
                   <Button variant="outline" className="border-primary/30" data-testid="cta-instagram">
-                    تابعينا على انستغرام
+                    انستغرام
                   </Button>
                 </a>
               )}
               {settings.whatsapp && (
                 <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer">
                   <Button className="bg-gradient-gold text-background" data-testid="cta-whatsapp">
-                    تواصلي معنا واتساب
+                    واتساب
                   </Button>
                 </a>
               )}
