@@ -264,6 +264,7 @@ export default function Cart() {
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
                   <div className="flex items-center border rounded-md bg-background overflow-hidden" dir="ltr">
+                    <span className="bg-muted px-3 py-2 text-foreground font-medium border-l">07</span>
                     <Input
                       id="phone"
                       placeholder="xxxx-xxxx"
@@ -279,7 +280,6 @@ export default function Cart() {
                       maxLength={9}
                       data-testid="customer-phone"
                     />
-                    <span className="bg-muted px-3 py-2 text-foreground font-medium border-r">07</span>
                   </div>
                 </div>
 
