@@ -25,7 +25,7 @@ export default function Home() {
   const features = [
     { icon: Sparkles, title: 'جودة عالية', description: 'منتجات مختارة بعناية' },
     { icon: Truck, title: 'توصيل سريع', description: 'شحن لجميع المناطق' },
-    { icon: Shield, title: 'ضمان الجودة', description: 'استبدال خلال 14 يوم' },
+    { icon: Shield, title: 'ضمان الجودة', description: 'استبدال خلال 3 أيام' },
     { icon: RefreshCw, title: 'إرجاع سهل', description: 'سياسة إرجاع مرنة' },
   ];
 
