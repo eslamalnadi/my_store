@@ -30,18 +30,18 @@ export default function ProductDetail() {
   const hasSizes = availableVariants.some(v => v.size);
   
   // Get unique colors from available variants (filtered by selected size if applicable)
-  const availableColors = [...new Set(
+  const availableColors = Array.from(new Set(
     availableVariants
       .filter(v => v.color && (!selectedSize || v.size === selectedSize))
       .map(v => v.color!)
-  )];
+  ));
   
   // Get unique sizes from available variants (filtered by selected color if applicable)
-  const availableSizes = [...new Set(
+  const availableSizes = Array.from(new Set(
     availableVariants
       .filter(v => v.size && (!selectedColor || v.color === selectedColor))
       .map(v => v.size!)
-  )];
+  ));
   
   // Determine if a valid variant is selected for add-to-cart
   const isValidSelection = (() => {
@@ -58,7 +58,7 @@ export default function ProductDetail() {
 
   const product = products.find(p => p.id === id);
   const relatedProducts = products
-    .filter(p => p.categoryId === product?.categoryId && p.id !== product?.id)
+    .filter(p => p.categoryId === product?.categoryId && p.id !== product?.id && p.stock && p.stock > 0)
     .slice(0, 4);
 
   if (!product) {
@@ -84,9 +84,9 @@ export default function ProductDetail() {
   const handleColorSelect = (color: string) => {
     setSelectedColor(color);
     // Clear size if no longer available with new color
-    const sizesForColor = [...new Set(
+    const sizesForColor = Array.from(new Set(
       availableVariants.filter(v => v.color === color && v.size).map(v => v.size!)
-    )];
+    ));
     if (selectedSize && !sizesForColor.includes(selectedSize)) {
       setSelectedSize(null);
     }
@@ -95,9 +95,9 @@ export default function ProductDetail() {
   const handleSizeSelect = (size: string) => {
     setSelectedSize(size);
     // Clear color if no longer available with new size
-    const colorsForSize = [...new Set(
+    const colorsForSize = Array.from(new Set(
       availableVariants.filter(v => v.size === size && v.color).map(v => v.color!)
-    )];
+    ));
     if (selectedColor && !colorsForSize.includes(selectedColor)) {
       setSelectedColor(null);
     }

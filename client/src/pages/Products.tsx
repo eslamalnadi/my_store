@@ -29,7 +29,8 @@ export default function Products() {
   }, [categoryParam]);
 
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    // Filter out products with zero stock first
+    let result = products.filter(p => p.stock && p.stock > 0);
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();

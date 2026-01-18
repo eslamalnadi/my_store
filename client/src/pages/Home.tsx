@@ -13,6 +13,10 @@ export default function Home() {
   const { data: featuredProducts = [] } = useFeaturedProducts();
   const { data: categories = [] } = useCategories();
   const { data: allProducts = [] } = useProducts();
+  
+  // Filter out out-of-stock products
+  const inStockFeatured = featuredProducts.filter(p => p.stock && p.stock > 0);
+  const inStockProducts = allProducts.filter(p => p.stock && p.stock > 0);
 
   if (!settings) {
     return <div>Loading...</div>;
@@ -117,7 +121,7 @@ export default function Home() {
                         {category.name}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {allProducts.filter(p => p.categoryId === category.id).length} منتج
+                        {inStockProducts.filter(p => p.categoryId === category.id).length} منتج
                       </p>
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-right" />
@@ -146,7 +150,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {featuredProducts.map((product) => (
+            {inStockFeatured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
