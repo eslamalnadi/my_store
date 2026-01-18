@@ -223,7 +223,7 @@ export default function AdminProducts() {
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const ProductForm = () => (
+  const productFormContent = (
     <div className="grid gap-4 py-4">
       <div className="space-y-2">
         <Label htmlFor="name">اسم المنتج *</Label>
@@ -408,7 +408,7 @@ export default function AdminProducts() {
               <DialogHeader>
                 <DialogTitle>إضافة منتج جديد</DialogTitle>
               </DialogHeader>
-              <ProductForm />
+              {productFormContent}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>إلغاء</Button>
                 <Button onClick={handleAddProduct} data-testid="save-product-button">حفظ المنتج</Button>
@@ -487,7 +487,7 @@ export default function AdminProducts() {
             <DialogHeader>
               <DialogTitle>تعديل المنتج</DialogTitle>
             </DialogHeader>
-            <ProductForm />
+            {productFormContent}
             <DialogFooter>
               <Button variant="outline" onClick={() => { setEditingProduct(null); resetForm(); }}>إلغاء</Button>
               <Button onClick={handleEditProduct} data-testid="update-product-button">تحديث المنتج</Button>
