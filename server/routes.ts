@@ -1,8 +1,42 @@
-import type { Express, Request } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
+import express from "express";
 import { storage } from "./storage";
 import { insertProductSchema, insertCategorySchema, insertOrderSchema, insertSettingsSchema } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for image uploads
+const uploadDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const imageStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({
+  storage: imageStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    if (extname && mimetype) {
+      return cb(null, true);
+    }
+    cb(new Error('Only image files are allowed'));
+  }
+});
 
 // Extend Express Request type to include session
 declare module 'express-session' {
@@ -48,6 +82,29 @@ export async function registerRoutes(
   app.get("/api/admin/check", (req, res) => {
     res.json({ isAdmin: req.session?.isAdmin === true });
   });
+
+  // Image upload endpoint with error handling
+  app.post("/api/upload", isAdminAuthenticated, (req: Request, res: Response, next: NextFunction) => {
+    upload.single('image')(req, res, (err: any) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({ error: 'حجم الملف كبير جداً (الحد الأقصى 5MB)' });
+        }
+        return res.status(400).json({ error: 'خطأ في رفع الملف' });
+      } else if (err) {
+        return res.status(400).json({ error: err.message || 'فشل في رفع الصورة' });
+      }
+      
+      if (!req.file) {
+        return res.status(400).json({ error: 'لم يتم اختيار ملف' });
+      }
+      const imageUrl = `/uploads/${req.file.filename}`;
+      res.json({ url: imageUrl });
+    });
+  });
+
+  // Serve uploaded images
+  app.use('/uploads', express.static(uploadDir));
 
   // Categories
   app.get("/api/categories", async (req, res) => {

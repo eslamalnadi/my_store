@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Search, MoreVertical } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Plus, Pencil, Trash2, Search, MoreVertical, Upload, Loader2 } from 'lucide-react';
 import { useProducts, useCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from '@/lib/queries';
 import type { Product } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
@@ -34,6 +34,37 @@ export default function AdminProducts() {
     image: '',
     featured: false,
   });
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    const formDataUpload = new FormData();
+    formDataUpload.append('image', file);
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formDataUpload,
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setFormData(prev => ({ ...prev, image: data.url }));
+        toast({ title: 'تم الرفع', description: 'تم رفع الصورة بنجاح' });
+      } else {
+        toast({ title: 'خطأ', description: 'فشل في رفع الصورة', variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: 'خطأ', description: 'فشل في رفع الصورة', variant: 'destructive' });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const resetForm = () => {
     setFormData({
@@ -157,14 +188,45 @@ export default function AdminProducts() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="image">رابط الصورة</Label>
-          <Input
-            id="image"
-            value={formData.image}
-            onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-            dir="ltr"
-            data-testid="product-image-input"
-          />
+          <Label htmlFor="image">الصورة</Label>
+          <div className="flex gap-2">
+            <Input
+              id="image"
+              value={formData.image}
+              onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+              placeholder="رابط الصورة أو ارفع صورة"
+              dir="ltr"
+              className="flex-1"
+              data-testid="product-image-input"
+            />
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImageUpload}
+              accept="image/*"
+              className="hidden"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              data-testid="upload-image-button"
+            >
+              {isUploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+          {formData.image && (
+            <img
+              src={formData.image}
+              alt="معاينة"
+              className="mt-2 w-20 h-20 object-cover rounded-lg border"
+            />
+          )}
         </div>
       </div>
 
