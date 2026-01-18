@@ -34,12 +34,12 @@ function Router() {
       <Route path="/products" component={Products} />
       <Route path="/product/:id" component={ProductDetail} />
       <Route path="/cart" component={Cart} />
-      <Route path="/manage" component={Dashboard} />
-      <Route path="/manage/products" component={AdminProducts} />
-      <Route path="/manage/categories" component={AdminCategories} />
-      <Route path="/manage/orders" component={AdminOrders} />
-      <Route path="/manage/social" component={AdminSocial} />
-      <Route path="/manage/settings" component={AdminSettings} />
+      <Route path="/admin" component={Dashboard} />
+      <Route path="/admin/products" component={AdminProducts} />
+      <Route path="/admin/categories" component={AdminCategories} />
+      <Route path="/admin/orders" component={AdminOrders} />
+      <Route path="/admin/social" component={AdminSocial} />
+      <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />
     </Switch>
   );
