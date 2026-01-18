@@ -104,7 +104,7 @@ export function useProductVariants(productId: string) {
 export function useSetProductVariants() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ productId, variants }: { productId: string; variants: { color: string; stock: number }[] }) => {
+    mutationFn: async ({ productId, variants }: { productId: string; variants: { color?: string | null; size?: string | null; stock: number }[] }) => {
       const res = await fetch(`${API_URL}/api/products/${productId}/variants`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
