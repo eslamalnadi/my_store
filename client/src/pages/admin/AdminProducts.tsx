@@ -164,7 +164,7 @@ export default function AdminProducts() {
       description: formData.description,
       price: Number(formData.price),
       categoryId: formData.categoryId,
-      image: formData.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400',
+      image: formData.image || '',
       video: formData.video || null,
       featured: formData.featured,
       colors: colors.length > 0 ? colors : null,
