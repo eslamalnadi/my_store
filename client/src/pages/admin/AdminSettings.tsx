@@ -24,6 +24,7 @@ export default function AdminSettings() {
     currency: '',
     aboutUs: '',
     deliveryPrice: 0,
+    freeDeliveryThreshold: 0,
   });
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function AdminSettings() {
         currency: settings.currency || '',
         aboutUs: settings.aboutUs || '',
         deliveryPrice: settings.deliveryPrice || 0,
+        freeDeliveryThreshold: settings.freeDeliveryThreshold || 0,
       });
     }
   }, [settings]);
@@ -51,6 +53,7 @@ export default function AdminSettings() {
       currency: formData.currency,
       aboutUs: formData.aboutUs,
       deliveryPrice: formData.deliveryPrice,
+      freeDeliveryThreshold: formData.freeDeliveryThreshold,
     }, {
       onSuccess: () => {
         toast({ title: 'تم الحفظ', description: 'تم تحديث إعدادات المتجر' });
@@ -218,7 +221,7 @@ export default function AdminSettings() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="deliveryPrice">سعر التوصيل (د.أ)</Label>
                 <Input
@@ -229,6 +232,21 @@ export default function AdminSettings() {
                   onChange={(e) => setFormData({ ...formData, deliveryPrice: Number(e.target.value) })}
                   data-testid="delivery-price-input"
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="freeDeliveryThreshold">التوصيل مجاني عند الشراء بأكثر من (د.أ)</Label>
+                <Input
+                  id="freeDeliveryThreshold"
+                  type="number"
+                  min="0"
+                  value={formData.freeDeliveryThreshold}
+                  onChange={(e) => setFormData({ ...formData, freeDeliveryThreshold: Number(e.target.value) })}
+                  placeholder="0 = بدون توصيل مجاني"
+                  data-testid="free-delivery-threshold-input"
+                />
+                <p className="text-sm text-muted-foreground">
+                  اتركيه 0 إذا لم تريدي توصيل مجاني
+                </p>
               </div>
             </CardContent>
           </Card>

@@ -108,6 +108,7 @@ export const settings = pgTable("settings", {
   currency: text("currency").notNull().default('د.أ'),
   aboutUs: text("about_us").default(''),
   deliveryPrice: integer("delivery_price").default(0),
+  freeDeliveryThreshold: integer("free_delivery_threshold").default(0),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
