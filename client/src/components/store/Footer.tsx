@@ -24,8 +24,8 @@ export function Footer() {
               {settings?.storeName || 'السفيرة'}
             </span>
             <h3 className="font-semibold text-foreground mt-6 mb-3">من نحن</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              متجر السفيرة للإكسسوارات الفاخرة - نقدم لك أرقى المجوهرات والإكسسوارات بتصاميم عصرية وجودة عالية. نحرص على اختيار كل قطعة بعناية لتناسب ذوقك الرفيع وتضيف لمسة أناقة لإطلالتك.
+            <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
+              {settings?.aboutUs || 'متجر السفيرة للإكسسوارات الفاخرة - نقدم لك أرقى المجوهرات والإكسسوارات بتصاميم عصرية وجودة عالية. نحرص على اختيار كل قطعة بعناية لتناسب ذوقك الرفيع وتضيف لمسة أناقة لإطلالتك.'}
             </p>
           </div>
 
