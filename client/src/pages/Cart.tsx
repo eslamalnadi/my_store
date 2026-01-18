@@ -17,18 +17,16 @@ export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
   const { data: settings } = useSettings();
   const { toast } = useToast();
-  const [customerPhone, setCustomerPhone] = useState('07');
+  const [customerPhone, setCustomerPhone] = useState('');
   
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value;
-    if (!value.startsWith('07')) {
-      value = '07' + value.replace(/^0?7?/, '');
-    }
-    const digitsOnly = value.replace(/\D/g, '');
-    if (digitsOnly.length <= 10) {
+    const digitsOnly = e.target.value.replace(/\D/g, '');
+    if (digitsOnly.length <= 8) {
       setCustomerPhone(digitsOnly);
     }
   };
+  
+  const getFullPhone = () => '07' + customerPhone;
   const [customerAddress, setCustomerAddress] = useState('');
   const createOrder = useCreateOrder();
 
@@ -37,8 +35,8 @@ export default function Cart() {
   const total = subtotal + shipping;
 
   const handleCheckout = async () => {
-    if (customerPhone.length !== 10 || !customerPhone.startsWith('07')) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (10 أرقام يبدأ بـ 07)', variant: 'destructive' });
+    if (customerPhone.length !== 8) {
+      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (8 أرقام بعد 07)', variant: 'destructive' });
       return;
     }
     if (!customerAddress.trim()) {
@@ -51,7 +49,7 @@ export default function Cart() {
     try {
       await createOrder.mutateAsync({
         customerName: 'عميل',
-        customerPhone,
+        customerPhone: getFullPhone(),
         customerAddress,
         items: JSON.stringify(cart.map(item => ({
           productId: item.product.id,
@@ -83,7 +81,7 @@ export default function Cart() {
       `المجموع الفرعي: ${subtotal} د.أ\n` +
       `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
       `الإجمالي: ${total} د.أ\n\n` +
-      `📱 رقم الهاتف: ${customerPhone}\n` +
+      `📱 رقم الهاتف: ${getFullPhone()}\n` +
       `📍 عنوان التوصيل: ${customerAddress}\n\n` +
       `شكراً لكم 🙏`;
 
@@ -260,21 +258,18 @@ export default function Cart() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
-                  <div className="relative">
-                    <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-medium text-foreground bg-muted px-3 py-2 rounded-md border">07</span>
                     <Input
                       id="phone"
-                      placeholder="07xxxxxxxx"
+                      placeholder="xxxxxxxx"
                       value={customerPhone}
                       onChange={handlePhoneChange}
-                      className="pr-10"
+                      className="flex-1"
                       dir="ltr"
-                      maxLength={10}
+                      maxLength={8}
                       data-testid="customer-phone"
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      يجب أن يكون الرقم 10 أرقام ويبدأ بـ 07
-                    </p>
                   </div>
                 </div>
 
