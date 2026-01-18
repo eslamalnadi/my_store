@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { ShoppingBag, Menu, X, Search, User } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
@@ -64,12 +64,6 @@ export function Navbar() {
             <Button variant="ghost" size="icon" className="hidden lg:flex" data-testid="search-button">
               <Search className="h-5 w-5" />
             </Button>
-
-            <Link href="/admin">
-              <Button variant="ghost" size="icon" data-testid="admin-button">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
 
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative" data-testid="cart-button">

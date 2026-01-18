@@ -24,12 +24,12 @@ interface AdminLayoutProps {
 }
 
 const navItems = [
-  { href: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { href: '/admin/products', label: 'المنتجات', icon: Package },
-  { href: '/admin/categories', label: 'التصنيفات', icon: FolderTree },
-  { href: '/admin/orders', label: 'الطلبات', icon: ShoppingCart },
-  { href: '/admin/social', label: 'السوشال ميديا', icon: Share2 },
-  { href: '/admin/settings', label: 'الإعدادات', icon: Settings },
+  { href: '/manage', label: 'لوحة التحكم', icon: LayoutDashboard },
+  { href: '/manage/products', label: 'المنتجات', icon: Package },
+  { href: '/manage/categories', label: 'التصنيفات', icon: FolderTree },
+  { href: '/manage/orders', label: 'الطلبات', icon: ShoppingCart },
+  { href: '/manage/social', label: 'السوشال ميديا', icon: Share2 },
+  { href: '/manage/settings', label: 'الإعدادات', icon: Settings },
 ];
 
 export function AdminLayout({ children }: AdminLayoutProps) {
@@ -144,7 +144,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       <div className="p-6">
-        <Link href="/admin">
+        <Link href="/manage">
           <span className="font-display text-2xl font-bold text-gradient-gold" data-testid="admin-logo">
             لوحة التحكم
           </span>
@@ -157,7 +157,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <nav className="flex-1 p-4 space-y-1">
         {navItems.map((item) => {
           const isActive = location === item.href || 
-            (item.href !== '/admin' && location.startsWith(item.href));
+            (item.href !== '/manage' && location.startsWith(item.href));
           return (
             <Link key={item.href} href={item.href}>
               <button
@@ -167,7 +167,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
-                data-testid={`admin-nav-${item.href.replace('/admin/', '') || 'dashboard'}`}
+                data-testid={`admin-nav-${item.href.replace('/manage/', '') || 'dashboard'}`}
               >
                 <item.icon className="h-5 w-5" />
                 {item.label}
