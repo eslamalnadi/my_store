@@ -54,6 +54,12 @@ export interface IStorage {
   getSettings(): Promise<Settings | undefined>;
   updateSettings(settingsData: Partial<InsertSettings>): Promise<Settings>;
   initializeSettings(): Promise<Settings>;
+
+  // Data reset operations
+  clearAllProducts(): Promise<void>;
+  clearAllCategories(): Promise<void>;
+  clearAllOrders(): Promise<void>;
+  clearAllData(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -266,6 +272,29 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return settingsData || await this.getSettings() as Settings;
+  }
+
+  // Data reset operations
+  async clearAllProducts(): Promise<void> {
+    await db.delete(productVariants);
+    await db.delete(products);
+  }
+
+  async clearAllCategories(): Promise<void> {
+    await db.delete(productVariants);
+    await db.delete(products);
+    await db.delete(categories);
+  }
+
+  async clearAllOrders(): Promise<void> {
+    await db.delete(orders);
+  }
+
+  async clearAllData(): Promise<void> {
+    await db.delete(productVariants);
+    await db.delete(orders);
+    await db.delete(products);
+    await db.delete(categories);
   }
 }
 

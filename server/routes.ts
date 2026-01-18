@@ -409,5 +409,42 @@ export async function registerRoutes(
     }
   });
 
+  // Data reset endpoints
+  app.delete("/api/admin/clear/products", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearAllProducts();
+      res.json({ success: true, message: "All products cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear products" });
+    }
+  });
+
+  app.delete("/api/admin/clear/categories", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearAllCategories();
+      res.json({ success: true, message: "All categories cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear categories" });
+    }
+  });
+
+  app.delete("/api/admin/clear/orders", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearAllOrders();
+      res.json({ success: true, message: "All orders cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear orders" });
+    }
+  });
+
+  app.delete("/api/admin/clear/all", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearAllData();
+      res.json({ success: true, message: "All data cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear all data" });
+    }
+  });
+
   return httpServer;
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Save, Store, Globe, Phone, Mail, MapPin, Truck, Info } from 'lucide-react';
+import { Save, Store, Globe, Phone, Mail, MapPin, Truck, Info, Trash2, AlertTriangle } from 'lucide-react';
 import { useSettings, useUpdateSettings } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,49 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function AdminSettings() {
   const { data: settings } = useSettings();
   const updateSettings = useUpdateSettings();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const handleClearData = async (type: 'products' | 'categories' | 'orders' | 'all') => {
+    try {
+      const response = await fetch(`/api/admin/clear/${type}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (response.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/products'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+        const labels: Record<string, string> = {
+          products: 'المنتجات',
+          categories: 'التصنيفات',
+          orders: 'الطلبات',
+          all: 'جميع البيانات',
+        };
+        toast({ title: 'تم التصفير', description: `تم حذف ${labels[type]} بنجاح` });
+      } else {
+        toast({ title: 'خطأ', description: 'فشل في تصفير البيانات', variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: 'خطأ', description: 'فشل في تصفير البيانات', variant: 'destructive' });
+    }
+  };
 
   const [formData, setFormData] = useState({
     storeName: '',
@@ -263,6 +301,127 @@ export default function AdminSettings() {
                 <p className="text-sm text-muted-foreground">
                   اتركيه 0 إذا لم تريدي توصيل مجاني
                 </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-destructive/50">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-destructive/10">
+                  <Trash2 className="h-5 w-5 text-destructive" />
+                </div>
+                <div>
+                  <CardTitle className="text-destructive">تصفير البيانات</CardTitle>
+                  <CardDescription>حذف البيانات المحفوظة (تحذير: لا يمكن التراجع)</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground" data-testid="clear-products-button">
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      حذف المنتجات
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف المنتجات
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع المنتجات نهائياً. هل أنتِ متأكدة؟
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('products')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground" data-testid="clear-categories-button">
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      حذف التصنيفات
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف التصنيفات
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع التصنيفات والمنتجات المرتبطة بها. هل أنتِ متأكدة؟
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('categories')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground" data-testid="clear-orders-button">
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      حذف الطلبات
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف الطلبات
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع الطلبات نهائياً. هل أنتِ متأكدة؟
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('orders')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" data-testid="clear-all-button">
+                      <AlertTriangle className="ml-2 h-4 w-4" />
+                      حذف الكل
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف جميع البيانات
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع المنتجات والتصنيفات والطلبات نهائياً. هذا الإجراء لا يمكن التراجع عنه!
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('all')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف الكل
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </CardContent>
           </Card>
