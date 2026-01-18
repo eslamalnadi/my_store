@@ -46,10 +46,10 @@ export default function ProductDetail() {
   const category = categories.find(c => c.id === product.categoryId);
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedColor);
     toast({
       title: 'تمت الإضافة للسلة',
-      description: `${product.name} × ${quantity}`,
+      description: `${product.name} × ${quantity}${selectedColor ? ` - ${selectedColor}` : ''}`,
     });
   };
 

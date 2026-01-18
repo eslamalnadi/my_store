@@ -47,6 +47,7 @@ export default function Cart() {
           productName: item.product.name,
           quantity: item.quantity,
           price: item.product.price,
+          color: item.color,
         }))),
         subtotal,
         shipping,
@@ -57,9 +58,10 @@ export default function Cart() {
       console.error('Failed to save order:', error);
     }
 
-    const orderItems = cart.map(item => 
-      `• ${item.product.name} (${item.quantity} قطعة) - ${item.product.price * item.quantity} د.أ`
-    ).join('\n');
+    const orderItems = cart.map(item => {
+      const colorText = item.color ? ` - اللون: ${item.color}` : '';
+      return `• ${item.product.name}${colorText} (${item.quantity} قطعة) - ${item.product.price * item.quantity} د.أ`;
+    }).join('\n');
 
     const message = `مرحباً، أريد طلب المنتجات التالية:\n\n${orderItems}\n\n` +
       `المجموع الفرعي: ${subtotal} د.أ\n` +
@@ -123,7 +125,7 @@ export default function Cart() {
             <AnimatePresence>
               {cart.map((item) => (
                 <motion.div
-                  key={item.product.id}
+                  key={`${item.product.id}-${item.color || 'no-color'}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -100 }}
@@ -147,6 +149,11 @@ export default function Cart() {
                         {item.product.name}
                       </h3>
                     </Link>
+                    {item.color && (
+                      <p className="text-sm text-primary mt-1">
+                        اللون: {item.color}
+                      </p>
+                    )}
                     <p className="text-sm text-muted-foreground mt-1">
                       {item.product.price} د.أ / قطعة
                     </p>
@@ -157,7 +164,7 @@ export default function Cart() {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
+                          onClick={() => updateCartQuantity(item.product.id, item.quantity - 1, item.color)}
                           data-testid={`decrease-${item.product.id}`}
                         >
                           <Minus className="h-3 w-3" />
@@ -167,7 +174,7 @@ export default function Cart() {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
+                          onClick={() => updateCartQuantity(item.product.id, item.quantity + 1, item.color)}
                           disabled={item.quantity >= 10}
                           data-testid={`increase-${item.product.id}`}
                         >
@@ -183,7 +190,7 @@ export default function Cart() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFromCart(item.product.id)}
+                          onClick={() => removeFromCart(item.product.id, item.color)}
                           data-testid={`remove-${item.product.id}`}
                         >
                           <Trash2 className="h-4 w-4" />
