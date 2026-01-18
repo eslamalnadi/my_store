@@ -263,26 +263,23 @@ export default function Cart() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
-                  <div className="relative">
-                    <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <div className="flex items-center border rounded-md bg-background overflow-hidden">
-                      <span className="bg-muted px-3 py-2 text-foreground font-medium border-l">07</span>
-                      <Input
-                        id="phone"
-                        placeholder="xxxx-xxxx"
-                        value={customerPhone.length > 4 ? `${customerPhone.slice(0, 4)}-${customerPhone.slice(4)}` : customerPhone}
-                        onChange={(e) => {
-                          const digitsOnly = e.target.value.replace(/\D/g, '');
-                          if (digitsOnly.length <= 8) {
-                            setCustomerPhone(digitsOnly);
-                          }
-                        }}
-                        className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-                        dir="ltr"
-                        maxLength={9}
-                        data-testid="customer-phone"
-                      />
-                    </div>
+                  <div className="flex items-center border rounded-md bg-background overflow-hidden" dir="ltr">
+                    <Input
+                      id="phone"
+                      placeholder="xxxx-xxxx"
+                      value={customerPhone.length > 4 ? `${customerPhone.slice(0, 4)}-${customerPhone.slice(4)}` : customerPhone}
+                      onChange={(e) => {
+                        const digitsOnly = e.target.value.replace(/\D/g, '');
+                        if (digitsOnly.length <= 8) {
+                          setCustomerPhone(digitsOnly);
+                        }
+                      }}
+                      className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                      dir="ltr"
+                      maxLength={9}
+                      data-testid="customer-phone"
+                    />
+                    <span className="bg-muted px-3 py-2 text-foreground font-medium border-r">07</span>
                   </div>
                 </div>
 
