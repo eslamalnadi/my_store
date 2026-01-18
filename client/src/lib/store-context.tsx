@@ -5,13 +5,14 @@ export interface CartItem {
   product: Product;
   quantity: number;
   color?: string | null;
+  size?: string | null;
 }
 
 interface StoreContextType {
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number, color?: string | null) => void;
-  removeFromCart: (productId: string, color?: string | null) => void;
-  updateCartQuantity: (productId: string, quantity: number, color?: string | null) => void;
+  addToCart: (product: Product, quantity?: number, color?: string | null, size?: string | null) => void;
+  removeFromCart: (productId: string, color?: string | null, size?: string | null) => void;
+  updateCartQuantity: (productId: string, quantity: number, color?: string | null, size?: string | null) => void;
   clearCart: () => void;
 }
 
@@ -20,39 +21,39 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  const addToCart = (product: Product, quantity: number = 1, color?: string | null) => {
+  const addToCart = (product: Product, quantity: number = 1, color?: string | null, size?: string | null) => {
     setCart(currentCart => {
       const existingItem = currentCart.find(item => 
-        item.product.id === product.id && item.color === color
+        item.product.id === product.id && item.color === color && item.size === size
       );
       
       if (existingItem) {
         return currentCart.map(item =>
-          item.product.id === product.id && item.color === color
+          item.product.id === product.id && item.color === color && item.size === size
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
       
-      return [...currentCart, { product, quantity, color }];
+      return [...currentCart, { product, quantity, color, size }];
     });
   };
 
-  const removeFromCart = (productId: string, color?: string | null) => {
+  const removeFromCart = (productId: string, color?: string | null, size?: string | null) => {
     setCart(currentCart => currentCart.filter(item => 
-      !(item.product.id === productId && item.color === color)
+      !(item.product.id === productId && item.color === color && item.size === size)
     ));
   };
 
-  const updateCartQuantity = (productId: string, quantity: number, color?: string | null) => {
+  const updateCartQuantity = (productId: string, quantity: number, color?: string | null, size?: string | null) => {
     if (quantity <= 0) {
-      removeFromCart(productId, color);
+      removeFromCart(productId, color, size);
       return;
     }
     
     setCart(currentCart =>
       currentCart.map(item =>
-        item.product.id === productId && item.color === color 
+        item.product.id === productId && item.color === color && item.size === size
           ? { ...item, quantity } 
           : item
       )

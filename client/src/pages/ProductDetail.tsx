@@ -20,9 +20,41 @@ export default function ProductDetail() {
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   
-  // Filter to only show colors with stock > 0
+  // Filter to only show variants with stock > 0
   const availableVariants = variants.filter(v => v.stock > 0);
+  
+  // Check if product uses colors and/or sizes
+  const hasColors = availableVariants.some(v => v.color);
+  const hasSizes = availableVariants.some(v => v.size);
+  
+  // Get unique colors from available variants (filtered by selected size if applicable)
+  const availableColors = [...new Set(
+    availableVariants
+      .filter(v => v.color && (!selectedSize || v.size === selectedSize))
+      .map(v => v.color!)
+  )];
+  
+  // Get unique sizes from available variants (filtered by selected color if applicable)
+  const availableSizes = [...new Set(
+    availableVariants
+      .filter(v => v.size && (!selectedColor || v.color === selectedColor))
+      .map(v => v.size!)
+  )];
+  
+  // Determine if a valid variant is selected for add-to-cart
+  const isValidSelection = (() => {
+    // If no variants exist, product can be added
+    if (availableVariants.length === 0) return true;
+    
+    // Find a matching variant with the selected color and size
+    const matchingVariant = availableVariants.find(v => 
+      (!hasColors || v.color === selectedColor) && 
+      (!hasSizes || v.size === selectedSize)
+    );
+    return !!matchingVariant;
+  })();
 
   const product = products.find(p => p.id === id);
   const relatedProducts = products
@@ -49,11 +81,34 @@ export default function ProductDetail() {
 
   const category = categories.find(c => c.id === product.categoryId);
 
+  const handleColorSelect = (color: string) => {
+    setSelectedColor(color);
+    // Clear size if no longer available with new color
+    const sizesForColor = [...new Set(
+      availableVariants.filter(v => v.color === color && v.size).map(v => v.size!)
+    )];
+    if (selectedSize && !sizesForColor.includes(selectedSize)) {
+      setSelectedSize(null);
+    }
+  };
+
+  const handleSizeSelect = (size: string) => {
+    setSelectedSize(size);
+    // Clear color if no longer available with new size
+    const colorsForSize = [...new Set(
+      availableVariants.filter(v => v.size === size && v.color).map(v => v.color!)
+    )];
+    if (selectedColor && !colorsForSize.includes(selectedColor)) {
+      setSelectedColor(null);
+    }
+  };
+
   const handleAddToCart = () => {
-    addToCart(product, quantity, selectedColor);
+    addToCart(product, quantity, selectedColor, selectedSize);
+    const details = [selectedColor, selectedSize].filter(Boolean).join(' - ');
     toast({
       title: 'تمت الإضافة للسلة',
-      description: `${product.name} × ${quantity}${selectedColor ? ` - ${selectedColor}` : ''}`,
+      description: `${product.name} × ${quantity}${details ? ` - ${details}` : ''}`,
     });
   };
 
@@ -124,22 +179,44 @@ export default function ProductDetail() {
               {product.description}
             </p>
 
-            {availableVariants.length > 0 && (
+            {availableColors.length > 0 && (
               <div className="mb-6">
                 <span className="text-sm text-muted-foreground mb-2 block">اللون:</span>
                 <div className="flex flex-wrap gap-2">
-                  {availableVariants.map((variant) => (
+                  {availableColors.map((color) => (
                     <button
-                      key={variant.color}
-                      onClick={() => setSelectedColor(variant.color)}
+                      key={color}
+                      onClick={() => handleColorSelect(color)}
                       className={`px-4 py-2 rounded-lg border text-sm transition-all ${
-                        selectedColor === variant.color
+                        selectedColor === color
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border hover:border-primary/50'
                       }`}
-                      data-testid={`color-option-${variant.color}`}
+                      data-testid={`color-option-${color}`}
                     >
-                      {variant.color}
+                      {color}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {availableSizes.length > 0 && (
+              <div className="mb-6">
+                <span className="text-sm text-muted-foreground mb-2 block">المقاس:</span>
+                <div className="flex flex-wrap gap-2">
+                  {availableSizes.map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => handleSizeSelect(size)}
+                      className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                        selectedSize === size
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      data-testid={`size-option-${size}`}
+                    >
+                      {size}
                     </button>
                   ))}
                 </div>
@@ -196,11 +273,11 @@ export default function ProductDetail() {
                 size="lg"
                 className="flex-1 bg-gradient-gold text-background hover:opacity-90"
                 onClick={handleAddToCart}
-                disabled={!product.stock || product.stock <= 0}
+                disabled={!product.stock || product.stock <= 0 || !isValidSelection}
                 data-testid="add-to-cart-button"
               >
                 <ShoppingBag className="ml-2 h-5 w-5" />
-                {product.stock && product.stock > 0 ? 'أضيفي للسلة' : 'غير متوفر'}
+                {!product.stock || product.stock <= 0 ? 'غير متوفر' : !isValidSelection ? 'اختاري اللون/المقاس' : 'أضيفي للسلة'}
               </Button>
               <Button variant="outline" size="lg" className="px-4" data-testid="wishlist-button">
                 <Heart className="h-5 w-5" />
