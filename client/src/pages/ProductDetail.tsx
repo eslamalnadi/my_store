@@ -1,8 +1,8 @@
 import { useParams, Link } from 'wouter';
-import { ShoppingBag, Heart, Share2, Minus, Plus, ArrowRight, Check } from 'lucide-react';
+import { ShoppingBag, Heart, Share2, Minus, Plus, ArrowRight, Check, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
-import { useProducts, useCategories } from '@/lib/queries';
+import { useProducts, useCategories, useProductVariants } from '@/lib/queries';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { ProductCard } from '@/components/store/ProductCard';
@@ -16,9 +16,13 @@ export default function ProductDetail() {
   const { addToCart } = useStore();
   const { data: products = [] } = useProducts();
   const { data: categories = [] } = useCategories();
+  const { data: variants = [] } = useProductVariants(id || '');
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  
+  // Filter to only show colors with stock > 0
+  const availableVariants = variants.filter(v => v.stock > 0);
 
   const product = products.find(p => p.id === id);
   const relatedProducts = products
@@ -120,22 +124,22 @@ export default function ProductDetail() {
               {product.description}
             </p>
 
-            {product.colors && product.colors.length > 0 && (
+            {availableVariants.length > 0 && (
               <div className="mb-6">
                 <span className="text-sm text-muted-foreground mb-2 block">اللون:</span>
                 <div className="flex flex-wrap gap-2">
-                  {product.colors.map((color) => (
+                  {availableVariants.map((variant) => (
                     <button
-                      key={color}
-                      onClick={() => setSelectedColor(color)}
+                      key={variant.color}
+                      onClick={() => setSelectedColor(variant.color)}
                       className={`px-4 py-2 rounded-lg border text-sm transition-all ${
-                        selectedColor === color
+                        selectedColor === variant.color
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border hover:border-primary/50'
                       }`}
-                      data-testid={`color-option-${color}`}
+                      data-testid={`color-option-${variant.color}`}
                     >
-                      {color}
+                      {variant.color}
                     </button>
                   ))}
                 </div>
@@ -143,10 +147,21 @@ export default function ProductDetail() {
             )}
 
             <div className="flex items-center gap-2 mb-6">
-              <Check className="h-4 w-4 text-green-500" />
-              <span className="text-sm text-green-600" data-testid="product-stock-status">
-                متوفر
-              </span>
+              {(product.stock && product.stock > 0) ? (
+                <>
+                  <Check className="h-4 w-4 text-green-500" />
+                  <span className="text-sm text-green-600" data-testid="product-stock-status">
+                    متوفر ({product.stock} قطعة)
+                  </span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-4 w-4 text-red-500" />
+                  <span className="text-sm text-red-600" data-testid="product-stock-status">
+                    غير متوفر
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-4 mb-6">
@@ -181,10 +196,11 @@ export default function ProductDetail() {
                 size="lg"
                 className="flex-1 bg-gradient-gold text-background hover:opacity-90"
                 onClick={handleAddToCart}
+                disabled={!product.stock || product.stock <= 0}
                 data-testid="add-to-cart-button"
               >
                 <ShoppingBag className="ml-2 h-5 w-5" />
-                أضيفي للسلة
+                {product.stock && product.stock > 0 ? 'أضيفي للسلة' : 'غير متوفر'}
               </Button>
               <Button variant="outline" size="lg" className="px-4" data-testid="wishlist-button">
                 <Heart className="h-5 w-5" />

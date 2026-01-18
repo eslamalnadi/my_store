@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Product, Category, Order, Settings, InsertProduct, InsertCategory, InsertOrder, InsertSettings } from '@shared/schema';
+import type { Product, Category, Order, Settings, InsertProduct, InsertCategory, InsertOrder, InsertSettings, ProductVariant } from '@shared/schema';
 
 const API_URL = '';
 
@@ -83,6 +83,38 @@ export function useDeleteProduct() {
       if (!res.ok) throw new Error('Failed to delete product');
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+}
+
+// Product Variants
+export function useProductVariants(productId: string) {
+  return useQuery<ProductVariant[]>({
+    queryKey: ['productVariants', productId],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/api/products/${productId}/variants`);
+      if (!res.ok) throw new Error('Failed to fetch variants');
+      return res.json();
+    },
+    enabled: !!productId,
+  });
+}
+
+export function useSetProductVariants() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ productId, variants }: { productId: string; variants: { color: string; stock: number }[] }) => {
+      const res = await fetch(`${API_URL}/api/products/${productId}/variants`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ variants }),
+      });
+      if (!res.ok) throw new Error('Failed to update variants');
+      return res.json();
+    },
+    onSuccess: (_, { productId }) => {
+      queryClient.invalidateQueries({ queryKey: ['productVariants', productId] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
     },
   });

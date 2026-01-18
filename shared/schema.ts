@@ -32,13 +32,15 @@ export const products = pgTable("products", {
   categoryId: varchar("category_id").references(() => categories.id),
   featured: boolean("featured").default(false),
   colors: text("colors").array(),
+  stock: integer("stock").default(0),
 });
 
-export const productsRelations = relations(products, ({ one }) => ({
+export const productsRelations = relations(products, ({ one, many }) => ({
   category: one(categories, {
     fields: [products.categoryId],
     references: [categories.id],
   }),
+  variants: many(productVariants),
 }));
 
 export const insertProductSchema = createInsertSchema(products).omit({
@@ -47,6 +49,28 @@ export const insertProductSchema = createInsertSchema(products).omit({
 
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
+
+// Product Variants table (for color-specific stock)
+export const productVariants = pgTable("product_variants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").references(() => products.id, { onDelete: 'cascade' }).notNull(),
+  color: text("color").notNull(),
+  stock: integer("stock").default(0).notNull(),
+});
+
+export const productVariantsRelations = relations(productVariants, ({ one }) => ({
+  product: one(products, {
+    fields: [productVariants.productId],
+    references: [products.id],
+  }),
+}));
+
+export const insertProductVariantSchema = createInsertSchema(productVariants).omit({
+  id: true,
+});
+
+export type InsertProductVariant = z.infer<typeof insertProductVariantSchema>;
+export type ProductVariant = typeof productVariants.$inferSelect;
 
 // Orders table
 export const orders = pgTable("orders", {

@@ -12,13 +12,14 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useStore();
+  const isOutOfStock = !product.stock || product.stock <= 0;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="group relative bg-card rounded-xl overflow-hidden border border-border hover:shadow-lg transition-all duration-300"
+      className={`group relative bg-card rounded-xl overflow-hidden border border-border hover:shadow-lg transition-all duration-300 ${isOutOfStock ? 'opacity-75' : ''}`}
       data-testid={`product-card-${product.id}`}
     >
       <Link href={`/product/${product.id}`}>
@@ -26,10 +27,15 @@ export function ProductCard({ product }: ProductCardProps) {
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isOutOfStock ? 'grayscale' : ''}`}
             data-testid={`product-image-${product.id}`}
           />
-          {product.featured && (
+          {isOutOfStock && (
+            <Badge className="absolute top-3 right-3 bg-destructive text-destructive-foreground" data-testid={`product-out-of-stock-${product.id}`}>
+              نفذ المخزون
+            </Badge>
+          )}
+          {!isOutOfStock && product.featured && (
             <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground" data-testid={`product-featured-${product.id}`}>
               مميز
             </Badge>
@@ -65,8 +71,11 @@ export function ProductCard({ product }: ProductCardProps) {
             className="h-9 w-9 rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"
             onClick={(e) => {
               e.preventDefault();
-              addToCart(product);
+              if (!isOutOfStock) {
+                addToCart(product);
+              }
             }}
+            disabled={isOutOfStock}
             data-testid={`add-to-cart-${product.id}`}
           >
             <ShoppingBag className="h-4 w-4" />

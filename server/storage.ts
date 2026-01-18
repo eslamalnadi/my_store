@@ -3,6 +3,7 @@ import {
   products,
   orders,
   settings,
+  productVariants,
   type Category,
   type InsertCategory,
   type Product,
@@ -11,9 +12,11 @@ import {
   type InsertOrder,
   type Settings,
   type InsertSettings,
+  type ProductVariant,
+  type InsertProductVariant,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
 
@@ -33,6 +36,11 @@ export interface IStorage {
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product | undefined>;
   deleteProduct(id: string): Promise<boolean>;
+
+  // Product Variant operations
+  getProductVariants(productId: string): Promise<ProductVariant[]>;
+  setProductVariants(productId: string, variants: { color: string; stock: number }[]): Promise<ProductVariant[]>;
+  updateProductStock(productId: string): Promise<void>;
 
   // Order operations
   getAllOrders(): Promise<Order[]>;
@@ -116,6 +124,40 @@ export class DatabaseStorage implements IStorage {
   async deleteProduct(id: string): Promise<boolean> {
     const result = await db.delete(products).where(eq(products.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Product Variant operations
+  async getProductVariants(productId: string): Promise<ProductVariant[]> {
+    return await db.select().from(productVariants).where(eq(productVariants.productId, productId));
+  }
+
+  async setProductVariants(productId: string, variants: { color: string; stock: number }[]): Promise<ProductVariant[]> {
+    // Delete existing variants
+    await db.delete(productVariants).where(eq(productVariants.productId, productId));
+    
+    if (variants.length === 0) {
+      return [];
+    }
+
+    // Insert new variants
+    const newVariants = await db.insert(productVariants).values(
+      variants.map(v => ({
+        productId,
+        color: v.color,
+        stock: v.stock,
+      }))
+    ).returning();
+
+    // Update product total stock
+    await this.updateProductStock(productId);
+
+    return newVariants;
+  }
+
+  async updateProductStock(productId: string): Promise<void> {
+    const variants = await this.getProductVariants(productId);
+    const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
+    await db.update(products).set({ stock: totalStock }).where(eq(products.id, productId));
   }
 
   // Order operations

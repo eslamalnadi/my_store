@@ -244,6 +244,29 @@ export async function registerRoutes(
     }
   });
 
+  // Product Variants
+  app.get("/api/products/:id/variants", async (req, res) => {
+    try {
+      const variants = await storage.getProductVariants(req.params.id);
+      res.json(variants);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch variants" });
+    }
+  });
+
+  app.put("/api/products/:id/variants", isAdminAuthenticated, async (req, res) => {
+    try {
+      const { variants } = req.body;
+      if (!Array.isArray(variants)) {
+        return res.status(400).json({ error: "Variants must be an array" });
+      }
+      const result = await storage.setProductVariants(req.params.id, variants);
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update variants" });
+    }
+  });
+
   // Orders
   app.get("/api/orders", async (req, res) => {
     try {
