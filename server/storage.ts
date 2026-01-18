@@ -42,6 +42,7 @@ export interface IStorage {
   setProductVariants(productId: string, variants: { color?: string | null; size?: string | null; stock: number }[]): Promise<ProductVariant[]>;
   updateProductStock(productId: string): Promise<void>;
   reduceVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
+  restoreVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
 
   // Order operations
   getAllOrders(): Promise<Order[]>;
@@ -174,6 +175,30 @@ export class DatabaseStorage implements IStorage {
     await db.update(productVariants)
       .set({ stock: newStock })
       .where(eq(productVariants.id, variant.id));
+    
+    await this.updateProductStock(productId);
+    return true;
+  }
+
+  async restoreVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean> {
+    const variants = await this.getProductVariants(productId);
+    const variant = variants.find(v => v.color === color && v.size === size);
+    
+    if (!variant) {
+      // If variant doesn't exist, create it with the restored quantity
+      await db.insert(productVariants).values({
+        productId,
+        color,
+        size,
+        stock: quantity,
+      });
+    } else {
+      // Add the quantity back to existing variant
+      const newStock = variant.stock + quantity;
+      await db.update(productVariants)
+        .set({ stock: newStock })
+        .where(eq(productVariants.id, variant.id));
+    }
     
     await this.updateProductStock(productId);
     return true;

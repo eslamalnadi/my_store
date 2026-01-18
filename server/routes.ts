@@ -321,10 +321,28 @@ export async function registerRoutes(
       if (!status) {
         return res.status(400).json({ error: "Status is required" });
       }
-      const order = await storage.updateOrderStatus(req.params.id, status);
-      if (!order) {
+      
+      // Get current order to check previous status
+      const currentOrder = await storage.getOrder(req.params.id);
+      if (!currentOrder) {
         return res.status(404).json({ error: "Order not found" });
       }
+      
+      // If changing to cancelled and wasn't already cancelled, restore stock
+      if (status === 'cancelled' && currentOrder.status !== 'cancelled') {
+        try {
+          const items = JSON.parse(currentOrder.items);
+          for (const item of items) {
+            if (item.productId && item.quantity) {
+              await storage.restoreVariantStock(item.productId, item.color || null, item.size || null, item.quantity);
+            }
+          }
+        } catch (e) {
+          console.error("Failed to restore stock:", e);
+        }
+      }
+      
+      const order = await storage.updateOrderStatus(req.params.id, status);
       res.json(order);
     } catch (error) {
       res.status(500).json({ error: "Failed to update order status" });
