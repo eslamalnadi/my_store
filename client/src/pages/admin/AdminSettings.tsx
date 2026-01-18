@@ -24,6 +24,7 @@ export default function AdminSettings() {
     currency: '',
     aboutUs: '',
     deliveryPrice: 0,
+    deliveryPriceOutside: 0,
     freeDeliveryThreshold: 0,
   });
 
@@ -38,6 +39,7 @@ export default function AdminSettings() {
         currency: settings.currency || '',
         aboutUs: settings.aboutUs || '',
         deliveryPrice: settings.deliveryPrice || 0,
+        deliveryPriceOutside: settings.deliveryPriceOutside || 0,
         freeDeliveryThreshold: settings.freeDeliveryThreshold || 0,
       });
     }
@@ -53,6 +55,7 @@ export default function AdminSettings() {
       currency: formData.currency,
       aboutUs: formData.aboutUs,
       deliveryPrice: formData.deliveryPrice,
+      deliveryPriceOutside: formData.deliveryPriceOutside,
       freeDeliveryThreshold: formData.freeDeliveryThreshold,
     }, {
       onSuccess: () => {
@@ -222,16 +225,29 @@ export default function AdminSettings() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="deliveryPrice">سعر التوصيل (د.أ)</Label>
-                <Input
-                  id="deliveryPrice"
-                  type="number"
-                  min="0"
-                  value={formData.deliveryPrice}
-                  onChange={(e) => setFormData({ ...formData, deliveryPrice: Number(e.target.value) })}
-                  data-testid="delivery-price-input"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="deliveryPrice">داخل عمّان (د.أ)</Label>
+                  <Input
+                    id="deliveryPrice"
+                    type="number"
+                    min="0"
+                    value={formData.deliveryPrice}
+                    onChange={(e) => setFormData({ ...formData, deliveryPrice: Number(e.target.value) })}
+                    data-testid="delivery-price-input"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="deliveryPriceOutside">خارج عمّان (د.أ)</Label>
+                  <Input
+                    id="deliveryPriceOutside"
+                    type="number"
+                    min="0"
+                    value={formData.deliveryPriceOutside}
+                    onChange={(e) => setFormData({ ...formData, deliveryPriceOutside: Number(e.target.value) })}
+                    data-testid="delivery-price-outside-input"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="freeDeliveryThreshold">التوصيل مجاني عند الشراء بأكثر من (د.أ)</Label>
