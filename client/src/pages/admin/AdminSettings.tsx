@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Save, Store, Globe, Phone, Mail, MapPin } from 'lucide-react';
+import { Save, Store, Globe, Phone, Mail, MapPin, Truck, Info } from 'lucide-react';
 import { useSettings, useUpdateSettings } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,6 +22,8 @@ export default function AdminSettings() {
     email: '',
     location: '',
     currency: '',
+    aboutUs: '',
+    deliveryPrice: 0,
   });
 
   useEffect(() => {
@@ -32,6 +35,8 @@ export default function AdminSettings() {
         email: settings.email || '',
         location: settings.location || '',
         currency: settings.currency || '',
+        aboutUs: settings.aboutUs || '',
+        deliveryPrice: settings.deliveryPrice || 0,
       });
     }
   }, [settings]);
@@ -44,6 +49,8 @@ export default function AdminSettings() {
       email: formData.email,
       location: formData.location,
       currency: formData.currency,
+      aboutUs: formData.aboutUs,
+      deliveryPrice: formData.deliveryPrice,
     }, {
       onSuccess: () => {
         toast({ title: 'تم الحفظ', description: 'تم تحديث إعدادات المتجر' });
@@ -168,6 +175,60 @@ export default function AdminSettings() {
                     data-testid="currency-input"
                   />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10">
+                  <Info className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle>من نحن</CardTitle>
+                  <CardDescription>نبذة عن المتجر تظهر للعملاء</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="aboutUs">نص "من نحن"</Label>
+                <Textarea
+                  id="aboutUs"
+                  value={formData.aboutUs}
+                  onChange={(e) => setFormData({ ...formData, aboutUs: e.target.value })}
+                  rows={4}
+                  placeholder="اكتبي نبذة عن متجرك..."
+                  data-testid="about-us-input"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10">
+                  <Truck className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle>التوصيل</CardTitle>
+                  <CardDescription>إعدادات سعر التوصيل</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="deliveryPrice">سعر التوصيل (د.أ)</Label>
+                <Input
+                  id="deliveryPrice"
+                  type="number"
+                  min="0"
+                  value={formData.deliveryPrice}
+                  onChange={(e) => setFormData({ ...formData, deliveryPrice: Number(e.target.value) })}
+                  data-testid="delivery-price-input"
+                />
               </div>
             </CardContent>
           </Card>

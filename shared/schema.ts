@@ -106,6 +106,8 @@ export const settings = pgTable("settings", {
   email: text("email").default(''),
   location: text("location").notNull().default('عمّان، الأردن'),
   currency: text("currency").notNull().default('د.أ'),
+  aboutUs: text("about_us").default(''),
+  deliveryPrice: integer("delivery_price").default(0),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
