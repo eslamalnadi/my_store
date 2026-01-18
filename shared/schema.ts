@@ -31,6 +31,7 @@ export const products = pgTable("products", {
   image: text("image").notNull(),
   categoryId: varchar("category_id").references(() => categories.id),
   featured: boolean("featured").default(false),
+  colors: text("colors").array(),
 });
 
 export const productsRelations = relations(products, ({ one }) => ({

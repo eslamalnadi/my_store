@@ -18,6 +18,7 @@ export default function ProductDetail() {
   const { data: categories = [] } = useCategories();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
 
   const product = products.find(p => p.id === id);
   const relatedProducts = products
@@ -118,6 +119,28 @@ export default function ProductDetail() {
             <p className="text-foreground leading-relaxed mb-6" data-testid="product-detail-description">
               {product.description}
             </p>
+
+            {product.colors && product.colors.length > 0 && (
+              <div className="mb-6">
+                <span className="text-sm text-muted-foreground mb-2 block">اللون:</span>
+                <div className="flex flex-wrap gap-2">
+                  {product.colors.map((color) => (
+                    <button
+                      key={color}
+                      onClick={() => setSelectedColor(color)}
+                      className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                        selectedColor === color
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      data-testid={`color-option-${color}`}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 mb-6">
               <Check className="h-4 w-4 text-green-500" />

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Plus, Pencil, Trash2, Search, MoreVertical, Upload, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, MoreVertical, Upload, Loader2, X } from 'lucide-react';
 import { useProducts, useCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from '@/lib/queries';
 import type { Product } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
@@ -33,7 +33,9 @@ export default function AdminProducts() {
     categoryId: '',
     image: '',
     featured: false,
+    colors: [] as string[],
   });
+  const [newColor, setNewColor] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,7 +76,20 @@ export default function AdminProducts() {
       categoryId: '',
       image: '',
       featured: false,
+      colors: [],
     });
+    setNewColor('');
+  };
+
+  const addColor = () => {
+    if (newColor.trim() && !formData.colors.includes(newColor.trim())) {
+      setFormData(prev => ({ ...prev, colors: [...prev.colors, newColor.trim()] }));
+      setNewColor('');
+    }
+  };
+
+  const removeColor = (color: string) => {
+    setFormData(prev => ({ ...prev, colors: prev.colors.filter(c => c !== color) }));
   };
 
   const handleAddProduct = () => {
@@ -90,6 +105,7 @@ export default function AdminProducts() {
       categoryId: formData.categoryId,
       image: formData.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400',
       featured: formData.featured,
+      colors: formData.colors.length > 0 ? formData.colors : null,
     }, {
       onSuccess: () => {
         toast({ title: 'تم بنجاح', description: 'تمت إضافة المنتج' });
@@ -114,6 +130,7 @@ export default function AdminProducts() {
         categoryId: formData.categoryId,
         image: formData.image,
         featured: formData.featured,
+        colors: formData.colors.length > 0 ? formData.colors : null,
       }
     }, {
       onSuccess: () => {
@@ -147,6 +164,7 @@ export default function AdminProducts() {
       categoryId: product.categoryId || '',
       image: product.image,
       featured: product.featured || false,
+      colors: product.colors || [],
     });
   };
 
@@ -242,6 +260,34 @@ export default function AdminProducts() {
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label>الألوان المتوفرة</Label>
+        <div className="flex gap-2">
+          <Input
+            value={newColor}
+            onChange={(e) => setNewColor(e.target.value)}
+            placeholder="أدخل لون (مثال: أسود، ذهبي)"
+            onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
+            data-testid="color-input"
+          />
+          <Button type="button" variant="outline" onClick={addColor} data-testid="add-color-button">
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        {formData.colors.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {formData.colors.map((color) => (
+              <Badge key={color} variant="secondary" className="flex items-center gap-1">
+                {color}
+                <button onClick={() => removeColor(color)} className="hover:text-destructive" data-testid={`remove-color-${color}`}>
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
