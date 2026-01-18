@@ -162,38 +162,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-gradient-to-br from-primary/10 via-card to-primary/5 rounded-2xl p-8 lg:p-12 border border-primary/20"
-          >
-            <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground mb-6" data-testid="cta-title">
-              تابعينا
-            </h2>
-            <div className="flex flex-wrap justify-center gap-4">
-              {settings.instagram && (
-                <a href={settings.instagram} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline" className="border-primary/30" data-testid="cta-instagram">
-                    انستغرام
-                  </Button>
-                </a>
-              )}
-              {settings.whatsapp && (
-                <a href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer">
-                  <Button className="bg-gradient-gold text-background" data-testid="cta-whatsapp">
-                    واتساب
-                  </Button>
-                </a>
-              )}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
       <Footer />
     </div>
   );
