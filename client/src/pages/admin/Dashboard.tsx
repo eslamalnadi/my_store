@@ -11,7 +11,7 @@ export default function Dashboard() {
   const { data: categories = [] } = useCategories();
 
   const totalRevenue = orders
-    .filter(o => o.status === 'completed')
+    .filter(o => o.status === 'completed' || o.status === 'delivered')
     .reduce((acc, o) => acc + o.total, 0);
 
   const newOrders = orders.filter(o => o.status === 'new' || o.status === 'pending').length;
