@@ -138,7 +138,7 @@ export default function ProductDetail() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="relative"
+            className="relative space-y-4"
           >
             <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
               <img
@@ -148,6 +148,16 @@ export default function ProductDetail() {
                 data-testid="product-detail-image"
               />
             </div>
+            {product.video && (
+              <div className="rounded-2xl overflow-hidden bg-muted">
+                <video
+                  src={product.video}
+                  controls
+                  className="w-full"
+                  data-testid="product-detail-video"
+                />
+              </div>
+            )}
           </motion.div>
 
           <motion.div

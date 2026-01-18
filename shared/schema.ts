@@ -29,6 +29,7 @@ export const products = pgTable("products", {
   description: text("description").notNull(),
   price: integer("price").notNull(),
   image: text("image").notNull(),
+  video: text("video"),
   categoryId: varchar("category_id").references(() => categories.id),
   featured: boolean("featured").default(false),
   colors: text("colors").array(),

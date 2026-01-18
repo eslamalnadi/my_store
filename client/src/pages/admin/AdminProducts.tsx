@@ -40,6 +40,7 @@ export default function AdminProducts() {
     price: '',
     categoryId: '',
     image: '',
+    video: '',
     featured: false,
   });
   const [productVariants, setProductVariants] = useState<ProductVariantForm[]>([]);
@@ -47,7 +48,9 @@ export default function AdminProducts() {
   const [newVariantSize, setNewVariantSize] = useState('');
   const [newVariantStock, setNewVariantStock] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,6 +81,36 @@ export default function AdminProducts() {
     }
   };
 
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingVideo(true);
+    const formDataUpload = new FormData();
+    formDataUpload.append('video', file);
+
+    try {
+      const response = await fetch('/api/upload-video', {
+        method: 'POST',
+        body: formDataUpload,
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setFormData(prev => ({ ...prev, video: data.url }));
+        toast({ title: 'تم الرفع', description: 'تم رفع الفيديو بنجاح' });
+      } else {
+        const errorData = await response.json();
+        toast({ title: 'خطأ', description: errorData.error || 'فشل في رفع الفيديو', variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: 'خطأ', description: 'فشل في رفع الفيديو', variant: 'destructive' });
+    } finally {
+      setIsUploadingVideo(false);
+    }
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -85,6 +118,7 @@ export default function AdminProducts() {
       price: '',
       categoryId: '',
       image: '',
+      video: '',
       featured: false,
     });
     setProductVariants([]);
@@ -131,6 +165,7 @@ export default function AdminProducts() {
       price: Number(formData.price),
       categoryId: formData.categoryId,
       image: formData.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400',
+      video: formData.video || null,
       featured: formData.featured,
       colors: colors.length > 0 ? colors : null,
       stock: totalStock,
@@ -163,6 +198,7 @@ export default function AdminProducts() {
         price: Number(formData.price),
         categoryId: formData.categoryId,
         image: formData.image,
+        video: formData.video || null,
         featured: formData.featured,
         colors: colors.length > 0 ? colors : null,
         stock: totalStock,
@@ -199,6 +235,7 @@ export default function AdminProducts() {
       price: product.price.toString(),
       categoryId: product.categoryId || '',
       image: product.image,
+      video: product.video || '',
       featured: product.featured || false,
     });
     // Load variants from API
@@ -297,6 +334,47 @@ export default function AdminProducts() {
               src={formData.image}
               alt="معاينة"
               className="mt-2 w-20 h-20 object-cover rounded-lg border"
+            />
+          )}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="video">الفيديو (اختياري)</Label>
+          <div className="flex gap-2">
+            <Input
+              id="video"
+              value={formData.video}
+              onChange={(e) => setFormData({ ...formData, video: e.target.value })}
+              placeholder="رابط الفيديو أو ارفع فيديو"
+              dir="ltr"
+              className="flex-1"
+              data-testid="product-video-input"
+            />
+            <input
+              type="file"
+              ref={videoInputRef}
+              onChange={handleVideoUpload}
+              accept="video/*"
+              className="hidden"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => videoInputRef.current?.click()}
+              disabled={isUploadingVideo}
+              data-testid="upload-video-button"
+            >
+              {isUploadingVideo ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+          {formData.video && (
+            <video
+              src={formData.video}
+              className="mt-2 w-32 h-20 object-cover rounded-lg border"
+              controls
             />
           )}
         </div>

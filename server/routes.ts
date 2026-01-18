@@ -38,6 +38,20 @@ const upload = multer({
   }
 });
 
+const videoUpload = multer({
+  storage: imageStorage,
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit for videos
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /mp4|mov|avi|webm|mkv/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = file.mimetype.startsWith('video/');
+    if (extname && mimetype) {
+      return cb(null, true);
+    }
+    cb(new Error('Only video files are allowed'));
+  }
+});
+
 // Extend Express Request type to include session
 declare module 'express-session' {
   interface SessionData {
@@ -103,7 +117,27 @@ export async function registerRoutes(
     });
   });
 
-  // Serve uploaded images
+  // Video upload endpoint
+  app.post("/api/upload-video", isAdminAuthenticated, (req: Request, res: Response, next: NextFunction) => {
+    videoUpload.single('video')(req, res, (err: any) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({ error: 'حجم الملف كبير جداً (الحد الأقصى 50MB)' });
+        }
+        return res.status(400).json({ error: 'خطأ في رفع الملف' });
+      } else if (err) {
+        return res.status(400).json({ error: err.message || 'فشل في رفع الفيديو' });
+      }
+      
+      if (!req.file) {
+        return res.status(400).json({ error: 'لم يتم اختيار ملف' });
+      }
+      const videoUrl = `/uploads/${req.file.filename}`;
+      res.json({ url: videoUrl });
+    });
+  });
+
+  // Serve uploaded files (images and videos)
   app.use('/uploads', express.static(uploadDir));
 
   // Categories
