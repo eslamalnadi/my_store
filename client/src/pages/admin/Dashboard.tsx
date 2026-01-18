@@ -1,55 +1,14 @@
-import { Package, ShoppingCart, DollarSign, TrendingUp, Star, Trash2, AlertTriangle } from 'lucide-react';
+import { Package, ShoppingCart, DollarSign, TrendingUp, Star } from 'lucide-react';
 import { useProducts, useOrders, useCategories } from '@/lib/queries';
 import { AdminLayout } from './AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 
 export default function Dashboard() {
   const { data: products = [] } = useProducts();
   const { data: orders = [] } = useOrders();
   const { data: categories = [] } = useCategories();
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
-  const handleClearData = async (type: 'products' | 'categories' | 'orders' | 'all') => {
-    try {
-      const response = await fetch(`/api/admin/clear/${type}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (response.ok) {
-        queryClient.invalidateQueries({ queryKey: ['/api/products'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
-        const labels: Record<string, string> = {
-          products: 'المنتجات',
-          categories: 'التصنيفات',
-          orders: 'الطلبات',
-          all: 'جميع البيانات',
-        };
-        toast({ title: 'تم التصفير', description: `تم حذف ${labels[type]} بنجاح` });
-      } else {
-        toast({ title: 'خطأ', description: 'فشل في تصفير البيانات', variant: 'destructive' });
-      }
-    } catch (error) {
-      toast({ title: 'خطأ', description: 'فشل في تصفير البيانات', variant: 'destructive' });
-    }
-  };
 
   const totalRevenue = orders
     .filter(o => o.status === 'completed' || o.status === 'delivered')
@@ -66,8 +25,6 @@ export default function Dashboard() {
       icon: DollarSign,
       change: `${orders.length} طلب`,
       positive: true,
-      clearType: 'orders' as const,
-      clearLabel: 'حذف جميع الطلبات',
     },
     {
       title: 'الطلبات الجديدة',
@@ -75,8 +32,6 @@ export default function Dashboard() {
       icon: ShoppingCart,
       change: 'بانتظار المعالجة',
       positive: true,
-      clearType: 'orders' as const,
-      clearLabel: 'حذف جميع الطلبات',
     },
     {
       title: 'المنتجات',
@@ -84,8 +39,6 @@ export default function Dashboard() {
       icon: Package,
       change: `${featuredProducts} مميز`,
       positive: true,
-      clearType: 'products' as const,
-      clearLabel: 'حذف جميع المنتجات',
     },
     {
       title: 'التصنيفات',
@@ -93,8 +46,6 @@ export default function Dashboard() {
       icon: TrendingUp,
       change: 'نشط',
       positive: true,
-      clearType: 'categories' as const,
-      clearLabel: 'حذف جميع التصنيفات',
     },
   ];
 
@@ -140,35 +91,9 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-                  <div className="flex items-center justify-between mt-2">
-                    <p className={`text-xs ${stat.positive ? 'text-green-600' : 'text-yellow-600'}`}>
-                      {stat.change}
-                    </p>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-6 px-2 text-destructive hover:text-destructive hover:bg-destructive/10">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="flex items-center gap-2">
-                            <AlertTriangle className="h-5 w-5 text-destructive" />
-                            تأكيد الحذف
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            {stat.clearLabel}؟ لا يمكن التراجع عن هذا الإجراء.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>إلغاء</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleClearData(stat.clearType)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                            نعم، احذف
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
+                  <p className={`text-xs mt-1 ${stat.positive ? 'text-green-600' : 'text-yellow-600'}`}>
+                    {stat.change}
+                  </p>
                 </CardContent>
               </Card>
             </motion.div>
