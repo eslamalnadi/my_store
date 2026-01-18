@@ -28,7 +28,7 @@ export default function AdminSettings() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const handleClearData = async (type: 'products' | 'categories' | 'orders' | 'all') => {
+  const handleClearData = async (type: 'products' | 'categories' | 'orders' | 'completed-orders' | 'new-orders' | 'all') => {
     try {
       const response = await fetch(`/api/admin/clear/${type}`, {
         method: 'DELETE',
@@ -42,6 +42,8 @@ export default function AdminSettings() {
           products: 'المنتجات',
           categories: 'التصنيفات',
           orders: 'الطلبات',
+          'completed-orders': 'إجمالي المبيعات',
+          'new-orders': 'الطلبات الجديدة',
           all: 'جميع البيانات',
         };
         toast({ title: 'تم التصفير', description: `تم حذف ${labels[type]} بنجاح` });
@@ -391,6 +393,58 @@ export default function AdminSettings() {
                     <AlertDialogFooter>
                       <AlertDialogCancel>إلغاء</AlertDialogCancel>
                       <AlertDialogAction onClick={() => handleClearData('orders')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground" data-testid="clear-completed-orders-button">
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      حذف إجمالي المبيعات
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف إجمالي المبيعات
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع الطلبات المكتملة والمسلمة. هل أنتِ متأكدة؟
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('completed-orders')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، احذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground" data-testid="clear-new-orders-button">
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      حذف الطلبات الجديدة
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-destructive" />
+                        تأكيد حذف الطلبات الجديدة
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        سيتم حذف جميع الطلبات الجديدة والمعلقة. هل أنتِ متأكدة؟
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleClearData('new-orders')} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                         نعم، احذف
                       </AlertDialogAction>
                     </AlertDialogFooter>

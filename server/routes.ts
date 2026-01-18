@@ -437,6 +437,24 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/admin/clear/completed-orders", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearCompletedOrders();
+      res.json({ success: true, message: "Completed orders cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear completed orders" });
+    }
+  });
+
+  app.delete("/api/admin/clear/new-orders", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.clearNewOrders();
+      res.json({ success: true, message: "New orders cleared" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to clear new orders" });
+    }
+  });
+
   app.delete("/api/admin/clear/all", isAdminAuthenticated, async (req, res) => {
     try {
       await storage.clearAllData();

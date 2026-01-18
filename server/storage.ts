@@ -59,6 +59,8 @@ export interface IStorage {
   clearAllProducts(): Promise<void>;
   clearAllCategories(): Promise<void>;
   clearAllOrders(): Promise<void>;
+  clearCompletedOrders(): Promise<void>;
+  clearNewOrders(): Promise<void>;
   clearAllData(): Promise<void>;
 }
 
@@ -288,6 +290,18 @@ export class DatabaseStorage implements IStorage {
 
   async clearAllOrders(): Promise<void> {
     await db.delete(orders);
+  }
+
+  async clearCompletedOrders(): Promise<void> {
+    await db.delete(orders).where(
+      sql`${orders.status} IN ('completed', 'delivered')`
+    );
+  }
+
+  async clearNewOrders(): Promise<void> {
+    await db.delete(orders).where(
+      sql`${orders.status} IN ('new', 'pending')`
+    );
   }
 
   async clearAllData(): Promise<void> {
