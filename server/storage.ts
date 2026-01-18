@@ -41,6 +41,7 @@ export interface IStorage {
   getProductVariants(productId: string): Promise<ProductVariant[]>;
   setProductVariants(productId: string, variants: { color: string; stock: number }[]): Promise<ProductVariant[]>;
   updateProductStock(productId: string): Promise<void>;
+  reduceVariantStock(productId: string, color: string, quantity: number): Promise<boolean>;
 
   // Order operations
   getAllOrders(): Promise<Order[]>;
@@ -158,6 +159,23 @@ export class DatabaseStorage implements IStorage {
     const variants = await this.getProductVariants(productId);
     const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
     await db.update(products).set({ stock: totalStock }).where(eq(products.id, productId));
+  }
+
+  async reduceVariantStock(productId: string, color: string, quantity: number): Promise<boolean> {
+    const variants = await this.getProductVariants(productId);
+    const variant = variants.find(v => v.color === color);
+    
+    if (!variant || variant.stock < quantity) {
+      return false;
+    }
+
+    const newStock = variant.stock - quantity;
+    await db.update(productVariants)
+      .set({ stock: newStock })
+      .where(eq(productVariants.id, variant.id));
+    
+    await this.updateProductStock(productId);
+    return true;
   }
 
   // Order operations

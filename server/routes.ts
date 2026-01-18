@@ -293,6 +293,19 @@ export async function registerRoutes(
     try {
       const data = insertOrderSchema.parse(req.body);
       const order = await storage.createOrder(data);
+      
+      // Reduce stock for each item in the order
+      try {
+        const items = JSON.parse(data.items);
+        for (const item of items) {
+          if (item.productId && item.color && item.quantity) {
+            await storage.reduceVariantStock(item.productId, item.color, item.quantity);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to reduce stock:", e);
+      }
+      
       res.status(201).json(order);
     } catch (error) {
       if (error instanceof z.ZodError) {
