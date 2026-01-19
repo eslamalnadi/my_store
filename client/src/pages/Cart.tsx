@@ -9,9 +9,25 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useSettings, useCreateOrder } from '@/lib/queries';
+
+const JORDANIAN_CITIES = [
+  { name: 'عمّان', isAmman: true },
+  { name: 'الزرقاء', isAmman: false },
+  { name: 'إربد', isAmman: false },
+  { name: 'العقبة', isAmman: false },
+  { name: 'السلط', isAmman: false },
+  { name: 'المفرق', isAmman: false },
+  { name: 'الكرك', isAmman: false },
+  { name: 'جرش', isAmman: false },
+  { name: 'عجلون', isAmman: false },
+  { name: 'مادبا', isAmman: false },
+  { name: 'معان', isAmman: false },
+  { name: 'الطفيلة', isAmman: false },
+];
 
 export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
@@ -33,11 +49,15 @@ export default function Cart() {
     return `07${digits.slice(0, 4)}-${digits.slice(4, 8)}`;
   };
   const [customerAddress, setCustomerAddress] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
   const createOrder = useCreateOrder();
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const freeThreshold = settings?.freeDeliveryThreshold || 0;
-  const deliveryPrice = settings?.deliveryPrice || 0;
+  const selectedCityData = JORDANIAN_CITIES.find(c => c.name === selectedCity);
+  const deliveryPrice = selectedCityData?.isAmman 
+    ? (settings?.deliveryPrice || 0) 
+    : (settings?.deliveryPriceOutside || 0);
   const shipping = (freeThreshold > 0 && subtotal >= freeThreshold) ? 0 : deliveryPrice;
   const total = subtotal + shipping;
 
@@ -46,18 +66,24 @@ export default function Cart() {
       toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (8 أرقام بعد 07)', variant: 'destructive' });
       return;
     }
+    if (!selectedCity) {
+      toast({ title: 'مطلوب', description: 'يرجى اختيار المدينة', variant: 'destructive' });
+      return;
+    }
     if (!customerAddress.trim()) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال عنوان التوصيل', variant: 'destructive' });
+      toast({ title: 'مطلوب', description: 'يرجى إدخال عنوان التوصيل التفصيلي', variant: 'destructive' });
       return;
     }
     if (!settings) return;
 
+    const fullAddress = `${selectedCity} - ${customerAddress}`;
+    
     // Save order to database
     try {
       await createOrder.mutateAsync({
         customerName: 'عميل',
         customerPhone: getFullPhone(),
-        customerAddress,
+        customerAddress: fullAddress,
         items: JSON.stringify(cart.map(item => ({
           productId: item.product.id,
           productName: item.product.name,
@@ -89,7 +115,8 @@ export default function Cart() {
       `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
       `الإجمالي: ${total} د.أ\n\n` +
       `📱 رقم الهاتف: ${getFullPhone()}\n` +
-      `📍 عنوان التوصيل: ${customerAddress}\n\n` +
+      `🏙️ المدينة: ${selectedCity}\n` +
+      `📍 العنوان التفصيلي: ${customerAddress}\n\n` +
       `شكراً لكم 🙏`;
 
     const whatsappNumber = settings.whatsapp.replace(/[^0-9]/g, '');
@@ -286,12 +313,33 @@ export default function Cart() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address" className="text-sm font-medium">عنوان التوصيل *</Label>
+                  <Label htmlFor="city" className="text-sm font-medium">المدينة *</Label>
+                  <Select value={selectedCity} onValueChange={setSelectedCity}>
+                    <SelectTrigger data-testid="city-select">
+                      <SelectValue placeholder="اختر المدينة" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {JORDANIAN_CITIES.map((city) => (
+                        <SelectItem key={city.name} value={city.name} data-testid={`city-option-${city.name}`}>
+                          {city.name} {city.isAmman ? '' : `(${settings?.deliveryPriceOutside || 0} د.أ)`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedCity && (
+                    <p className="text-xs text-muted-foreground">
+                      سعر التوصيل: {shipping === 0 ? 'مجاني' : `${deliveryPrice} د.أ`}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address" className="text-sm font-medium">العنوان التفصيلي *</Label>
                   <div className="relative">
                     <MapPin className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Textarea
                       id="address"
-                      placeholder="المدينة، المنطقة، الشارع..."
+                      placeholder="المنطقة، الشارع، رقم البناية..."
                       value={customerAddress}
                       onChange={(e) => setCustomerAddress(e.target.value)}
                       className="pr-10 min-h-[80px]"
