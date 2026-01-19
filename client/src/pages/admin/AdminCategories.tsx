@@ -106,7 +106,7 @@ export default function AdminCategories() {
     return products.filter(p => p.categoryId === categoryId).length;
   };
 
-  const CategoryForm = () => (
+  const categoryFormContent = (
     <div className="grid gap-4 py-4">
       <div className="space-y-2">
         <Label htmlFor="cat-name">اسم التصنيف *</Label>
@@ -153,7 +153,7 @@ export default function AdminCategories() {
               <DialogHeader>
                 <DialogTitle>إضافة تصنيف جديد</DialogTitle>
               </DialogHeader>
-              <CategoryForm />
+              {categoryFormContent}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>إلغاء</Button>
                 <Button onClick={handleAddCategory} data-testid="save-category-button">حفظ التصنيف</Button>
@@ -213,7 +213,7 @@ export default function AdminCategories() {
             <DialogHeader>
               <DialogTitle>تعديل التصنيف</DialogTitle>
             </DialogHeader>
-            <CategoryForm />
+            {categoryFormContent}
             <DialogFooter>
               <Button variant="outline" onClick={() => { setEditingCategory(null); resetForm(); }}>إلغاء</Button>
               <Button onClick={handleEditCategory} data-testid="update-category-button">تحديث التصنيف</Button>
