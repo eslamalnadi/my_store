@@ -332,8 +332,8 @@ export async function registerRoutes(
       try {
         const items = JSON.parse(data.items);
         for (const item of items) {
-          if (item.productId && item.quantity && (item.color || item.size)) {
-            await storage.reduceVariantStock(item.productId, item.color || null, item.size || null, item.quantity);
+          if (item.productId && item.quantity) {
+            await storage.reduceStock(item.productId, item.color || null, item.size || null, item.quantity);
           }
         }
       } catch (e) {
@@ -368,7 +368,7 @@ export async function registerRoutes(
           const items = JSON.parse(currentOrder.items);
           for (const item of items) {
             if (item.productId && item.quantity) {
-              await storage.restoreVariantStock(item.productId, item.color || null, item.size || null, item.quantity);
+              await storage.restoreStock(item.productId, item.color || null, item.size || null, item.quantity);
             }
           }
         } catch (e) {

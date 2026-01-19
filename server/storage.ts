@@ -46,6 +46,8 @@ export interface IStorage {
   updateProductStock(productId: string): Promise<void>;
   reduceVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
   restoreVariantStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
+  reduceStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
+  restoreStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean>;
 
   // Order operations
   getAllOrders(): Promise<Order[]>;
@@ -221,6 +223,46 @@ export class DatabaseStorage implements IStorage {
     }
     
     await this.updateProductStock(productId);
+    return true;
+  }
+
+  // Unified stock reduction that handles both variants and products without variants
+  async reduceStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean> {
+    const variants = await this.getProductVariants(productId);
+    
+    // If product has variants and color/size is specified, reduce variant stock
+    if (variants.length > 0 && (color || size)) {
+      return this.reduceVariantStock(productId, color, size, quantity);
+    }
+    
+    // If no variants or no color/size specified, reduce product stock directly
+    const [product] = await db.select().from(products).where(eq(products.id, productId));
+    if (!product || (product.stock || 0) < quantity) {
+      return false;
+    }
+    
+    const newStock = (product.stock || 0) - quantity;
+    await db.update(products).set({ stock: newStock }).where(eq(products.id, productId));
+    return true;
+  }
+
+  // Unified stock restoration that handles both variants and products without variants
+  async restoreStock(productId: string, color: string | null, size: string | null, quantity: number): Promise<boolean> {
+    const variants = await this.getProductVariants(productId);
+    
+    // If product has variants and color/size is specified, restore variant stock
+    if (variants.length > 0 && (color || size)) {
+      return this.restoreVariantStock(productId, color, size, quantity);
+    }
+    
+    // If no variants or no color/size specified, restore product stock directly
+    const [product] = await db.select().from(products).where(eq(products.id, productId));
+    if (!product) {
+      return false;
+    }
+    
+    const newStock = (product.stock || 0) + quantity;
+    await db.update(products).set({ stock: newStock }).where(eq(products.id, productId));
     return true;
   }
 
