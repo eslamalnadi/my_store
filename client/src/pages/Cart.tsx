@@ -455,11 +455,6 @@ export default function Cart() {
 
                 <Separator />
 
-                <div className="flex gap-2">
-                  <Input placeholder="كود الخصم" className="flex-1" data-testid="coupon-input" />
-                  <Button variant="outline" data-testid="apply-coupon">تطبيق</Button>
-                </div>
-
                 <Button 
                   size="lg" 
                   className="w-full bg-gradient-gold text-background hover:opacity-90" 
