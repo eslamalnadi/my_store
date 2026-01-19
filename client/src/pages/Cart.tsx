@@ -36,7 +36,9 @@ export default function Cart() {
   const createOrder = useCreateOrder();
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const shipping = subtotal > 300 ? 0 : 30;
+  const freeThreshold = settings?.freeDeliveryThreshold || 0;
+  const deliveryPrice = settings?.deliveryPrice || 0;
+  const shipping = (freeThreshold > 0 && subtotal >= freeThreshold) ? 0 : deliveryPrice;
   const total = subtotal + shipping;
 
   const handleCheckout = async () => {
