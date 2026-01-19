@@ -275,9 +275,9 @@ export default function Cart() {
                     {shipping === 0 ? 'مجاني' : `${shipping} د.أ`}
                   </span>
                 </div>
-                {shipping > 0 && (
+                {shipping > 0 && freeThreshold > 0 && subtotal < freeThreshold && (
                   <p className="text-xs text-primary">
-                    أضف {300 - subtotal} د.أ للحصول على شحن مجاني
+                    أضف {freeThreshold - subtotal} د.أ للحصول على توصيل مجاني
                   </p>
                 )}
               </div>
