@@ -4,6 +4,7 @@ import {
   orders,
   settings,
   productVariants,
+  coupons,
   type Category,
   type InsertCategory,
   type Product,
@@ -14,6 +15,8 @@ import {
   type InsertSettings,
   type ProductVariant,
   type InsertProductVariant,
+  type Coupon,
+  type InsertCoupon,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
@@ -62,6 +65,15 @@ export interface IStorage {
   clearCompletedOrders(): Promise<void>;
   clearNewOrders(): Promise<void>;
   clearAllData(): Promise<void>;
+
+  // Coupon operations
+  getAllCoupons(): Promise<Coupon[]>;
+  getCoupon(id: string): Promise<Coupon | undefined>;
+  getCouponByCode(code: string): Promise<Coupon | undefined>;
+  createCoupon(coupon: InsertCoupon): Promise<Coupon>;
+  updateCoupon(id: string, coupon: Partial<InsertCoupon>): Promise<Coupon | undefined>;
+  deleteCoupon(id: string): Promise<boolean>;
+  incrementCouponUsage(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -309,6 +321,50 @@ export class DatabaseStorage implements IStorage {
     await db.delete(orders);
     await db.delete(products);
     await db.delete(categories);
+  }
+
+  // Coupon operations
+  async getAllCoupons(): Promise<Coupon[]> {
+    return await db.select().from(coupons).orderBy(desc(coupons.createdAt));
+  }
+
+  async getCoupon(id: string): Promise<Coupon | undefined> {
+    const [coupon] = await db.select().from(coupons).where(eq(coupons.id, id));
+    return coupon || undefined;
+  }
+
+  async getCouponByCode(code: string): Promise<Coupon | undefined> {
+    const [coupon] = await db.select().from(coupons).where(eq(coupons.code, code.toUpperCase()));
+    return coupon || undefined;
+  }
+
+  async createCoupon(coupon: InsertCoupon): Promise<Coupon> {
+    const [newCoupon] = await db.insert(coupons).values({
+      ...coupon,
+      code: coupon.code.toUpperCase(),
+    }).returning();
+    return newCoupon;
+  }
+
+  async updateCoupon(id: string, coupon: Partial<InsertCoupon>): Promise<Coupon | undefined> {
+    const updateData = coupon.code ? { ...coupon, code: coupon.code.toUpperCase() } : coupon;
+    const [updated] = await db
+      .update(coupons)
+      .set(updateData)
+      .where(eq(coupons.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteCoupon(id: string): Promise<boolean> {
+    const result = await db.delete(coupons).where(eq(coupons.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async incrementCouponUsage(id: string): Promise<void> {
+    await db.update(coupons)
+      .set({ usedCount: sql`${coupons.usedCount} + 1` })
+      .where(eq(coupons.id, id));
   }
 }
 

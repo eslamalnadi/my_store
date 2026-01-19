@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Save, Store, Globe, Phone, Mail, MapPin, Truck, Info, Trash2, AlertTriangle } from 'lucide-react';
-import { useSettings, useUpdateSettings } from '@/lib/queries';
+import { Save, Store, Globe, Phone, Mail, MapPin, Truck, Info, Trash2, AlertTriangle, Tag, Plus, Pencil, X } from 'lucide-react';
+import { useSettings, useUpdateSettings, useCoupons, useCreateCoupon, useUpdateCoupon, useDeleteCoupon } from '@/lib/queries';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import type { Coupon } from '@shared/schema';
 import { AdminLayout } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +31,93 @@ export default function AdminSettings() {
   const updateSettings = useUpdateSettings();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Coupon management
+  const { data: coupons = [] } = useCoupons();
+  const createCoupon = useCreateCoupon();
+  const updateCoupon = useUpdateCoupon();
+  const deleteCoupon = useDeleteCoupon();
+  const [couponDialogOpen, setCouponDialogOpen] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+  const [couponForm, setCouponForm] = useState({
+    code: '',
+    discountType: 'percentage' as 'percentage' | 'fixed',
+    discountValue: 0,
+    minOrderAmount: 0,
+    maxUses: 0,
+    isActive: true,
+  });
+  
+  const resetCouponForm = () => {
+    setCouponForm({
+      code: '',
+      discountType: 'percentage',
+      discountValue: 0,
+      minOrderAmount: 0,
+      maxUses: 0,
+      isActive: true,
+    });
+    setEditingCoupon(null);
+  };
+  
+  const handleSaveCoupon = () => {
+    if (!couponForm.code.trim()) {
+      toast({ title: 'خطأ', description: 'يرجى إدخال كود الخصم', variant: 'destructive' });
+      return;
+    }
+    if (couponForm.discountValue <= 0) {
+      toast({ title: 'خطأ', description: 'يرجى إدخال قيمة الخصم', variant: 'destructive' });
+      return;
+    }
+    
+    if (editingCoupon) {
+      updateCoupon.mutate({ id: editingCoupon.id, data: couponForm }, {
+        onSuccess: () => {
+          toast({ title: 'تم التحديث', description: 'تم تحديث كود الخصم بنجاح' });
+          setCouponDialogOpen(false);
+          resetCouponForm();
+        },
+        onError: () => {
+          toast({ title: 'خطأ', description: 'فشل في تحديث كود الخصم', variant: 'destructive' });
+        }
+      });
+    } else {
+      createCoupon.mutate(couponForm, {
+        onSuccess: () => {
+          toast({ title: 'تم الإنشاء', description: 'تم إنشاء كود الخصم بنجاح' });
+          setCouponDialogOpen(false);
+          resetCouponForm();
+        },
+        onError: () => {
+          toast({ title: 'خطأ', description: 'فشل في إنشاء كود الخصم', variant: 'destructive' });
+        }
+      });
+    }
+  };
+  
+  const handleEditCoupon = (coupon: Coupon) => {
+    setEditingCoupon(coupon);
+    setCouponForm({
+      code: coupon.code,
+      discountType: coupon.discountType as 'percentage' | 'fixed',
+      discountValue: coupon.discountValue,
+      minOrderAmount: coupon.minOrderAmount || 0,
+      maxUses: coupon.maxUses || 0,
+      isActive: coupon.isActive ?? true,
+    });
+    setCouponDialogOpen(true);
+  };
+  
+  const handleDeleteCoupon = (id: string) => {
+    deleteCoupon.mutate(id, {
+      onSuccess: () => {
+        toast({ title: 'تم الحذف', description: 'تم حذف كود الخصم' });
+      },
+      onError: () => {
+        toast({ title: 'خطأ', description: 'فشل في حذف كود الخصم', variant: 'destructive' });
+      }
+    });
+  };
 
   const handleClearData = async (type: 'products' | 'categories' | 'orders' | 'completed-orders' | 'new-orders' | 'all') => {
     try {
@@ -306,6 +397,146 @@ export default function AdminSettings() {
               </div>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <Tag className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>أكواد الخصم</CardTitle>
+                    <CardDescription>إدارة أكواد الخصم والكوبونات</CardDescription>
+                  </div>
+                </div>
+                <Button onClick={() => { resetCouponForm(); setCouponDialogOpen(true); }} data-testid="add-coupon-button">
+                  <Plus className="ml-2 h-4 w-4" />
+                  إضافة كود
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {coupons.length === 0 ? (
+                <p className="text-muted-foreground text-center py-8">لا توجد أكواد خصم</p>
+              ) : (
+                <div className="space-y-3">
+                  {coupons.map((coupon) => (
+                    <div key={coupon.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`coupon-item-${coupon.id}`}>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono font-bold text-lg">{coupon.code}</span>
+                          <span className={`text-xs px-2 py-1 rounded ${coupon.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                            {coupon.isActive ? 'مفعّل' : 'غير مفعّل'}
+                          </span>
+                        </div>
+                        <div className="text-sm text-muted-foreground mt-1">
+                          {coupon.discountType === 'percentage' ? `${coupon.discountValue}%` : `${coupon.discountValue} د.أ`}
+                          {coupon.minOrderAmount ? ` | الحد الأدنى: ${coupon.minOrderAmount} د.أ` : ''}
+                          {coupon.maxUses ? ` | الاستخدام: ${coupon.usedCount || 0}/${coupon.maxUses}` : ''}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => handleEditCoupon(coupon)} data-testid={`edit-coupon-${coupon.id}`}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-destructive" onClick={() => handleDeleteCoupon(coupon.id)} data-testid={`delete-coupon-${coupon.id}`}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Dialog open={couponDialogOpen} onOpenChange={(open) => { if (!open) resetCouponForm(); setCouponDialogOpen(open); }}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{editingCoupon ? 'تعديل كود الخصم' : 'إضافة كود خصم جديد'}</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="couponCode">كود الخصم</Label>
+                  <Input
+                    id="couponCode"
+                    value={couponForm.code}
+                    onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })}
+                    placeholder="مثال: SAVE10"
+                    className="font-mono"
+                    data-testid="coupon-code-input"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>نوع الخصم</Label>
+                    <Select value={couponForm.discountType} onValueChange={(v) => setCouponForm({ ...couponForm, discountType: v as 'percentage' | 'fixed' })}>
+                      <SelectTrigger data-testid="discount-type-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="percentage">نسبة مئوية (%)</SelectItem>
+                        <SelectItem value="fixed">مبلغ ثابت (د.أ)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="discountValue">قيمة الخصم</Label>
+                    <Input
+                      id="discountValue"
+                      type="number"
+                      min="0"
+                      value={couponForm.discountValue}
+                      onChange={(e) => setCouponForm({ ...couponForm, discountValue: Number(e.target.value) })}
+                      data-testid="discount-value-input"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="minOrderAmount">الحد الأدنى للطلب (د.أ)</Label>
+                    <Input
+                      id="minOrderAmount"
+                      type="number"
+                      min="0"
+                      value={couponForm.minOrderAmount}
+                      onChange={(e) => setCouponForm({ ...couponForm, minOrderAmount: Number(e.target.value) })}
+                      placeholder="0 = بدون حد أدنى"
+                      data-testid="min-order-input"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="maxUses">الحد الأقصى للاستخدام</Label>
+                    <Input
+                      id="maxUses"
+                      type="number"
+                      min="0"
+                      value={couponForm.maxUses}
+                      onChange={(e) => setCouponForm({ ...couponForm, maxUses: Number(e.target.value) })}
+                      placeholder="0 = غير محدود"
+                      data-testid="max-uses-input"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="isActive">تفعيل الكود</Label>
+                  <Switch
+                    id="isActive"
+                    checked={couponForm.isActive}
+                    onCheckedChange={(checked) => setCouponForm({ ...couponForm, isActive: checked })}
+                    data-testid="coupon-active-switch"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => { setCouponDialogOpen(false); resetCouponForm(); }}>إلغاء</Button>
+                <Button onClick={handleSaveCoupon} data-testid="save-coupon-button">
+                  {editingCoupon ? 'تحديث' : 'إضافة'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           <Card className="border-destructive/50">
             <CardHeader>

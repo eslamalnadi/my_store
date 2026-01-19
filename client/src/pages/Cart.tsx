@@ -12,7 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
-import { useSettings, useCreateOrder } from '@/lib/queries';
+import { useSettings, useCreateOrder, useValidateCoupon, useUseCoupon } from '@/lib/queries';
+import { Check, X } from 'lucide-react';
 
 const JORDANIAN_CITIES = [
   { name: 'عمّان', isAmman: true },
@@ -51,6 +52,13 @@ export default function Cart() {
   const [customerAddress, setCustomerAddress] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const createOrder = useCreateOrder();
+  
+  // Coupon state
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discountType: string; discountValue: number } | null>(null);
+  const [couponError, setCouponError] = useState('');
+  const validateCoupon = useValidateCoupon();
+  const useCoupon = useUseCoupon();
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const freeThreshold = settings?.freeDeliveryThreshold || 0;
@@ -59,7 +67,46 @@ export default function Cart() {
     ? (settings?.deliveryPrice || 0) 
     : (settings?.deliveryPriceOutside || 0);
   const shipping = (freeThreshold > 0 && subtotal >= freeThreshold) ? 0 : deliveryPrice;
-  const total = subtotal + shipping;
+  
+  // Calculate discount
+  const discount = appliedCoupon 
+    ? (appliedCoupon.discountType === 'percentage' 
+        ? (subtotal * appliedCoupon.discountValue / 100) 
+        : appliedCoupon.discountValue)
+    : 0;
+  const total = subtotal + shipping - discount;
+  
+  const handleApplyCoupon = () => {
+    if (!couponCode.trim()) {
+      setCouponError('يرجى إدخال كود الخصم');
+      return;
+    }
+    setCouponError('');
+    validateCoupon.mutate({ code: couponCode, subtotal }, {
+      onSuccess: (data) => {
+        if (data.valid && data.coupon) {
+          setAppliedCoupon({
+            id: data.coupon.id,
+            code: data.coupon.code,
+            discountType: data.coupon.discountType,
+            discountValue: data.coupon.discountValue,
+          });
+          toast({ title: 'تم تطبيق الخصم', description: `تم تطبيق كود ${data.coupon.code} بنجاح` });
+          setCouponCode('');
+        } else {
+          setCouponError(data.message || 'كود الخصم غير صالح');
+        }
+      },
+      onError: (error: Error) => {
+        setCouponError(error.message || 'حدث خطأ في التحقق من الكود');
+      }
+    });
+  };
+  
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    toast({ title: 'تمت الإزالة', description: 'تم إزالة كود الخصم' });
+  };
 
   const handleCheckout = async () => {
     if (customerPhone.length !== 8) {
@@ -78,6 +125,11 @@ export default function Cart() {
 
     const fullAddress = `${selectedCity} - ${customerAddress}`;
     
+    // Record coupon usage if applied
+    if (appliedCoupon) {
+      useCoupon.mutate(appliedCoupon.id);
+    }
+    
     // Save order to database
     try {
       await createOrder.mutateAsync({
@@ -91,6 +143,8 @@ export default function Cart() {
           price: item.product.price,
           color: item.color,
           size: item.size,
+          couponCode: appliedCoupon?.code,
+          discount: discount > 0 ? discount : undefined,
         }))),
         subtotal,
         shipping,
@@ -110,10 +164,15 @@ export default function Cart() {
       return `• ${item.product.name}${detailsText} (${item.quantity} قطعة) - ${item.product.price * item.quantity} د.أ`;
     }).join('\n');
 
+    const discountText = appliedCoupon 
+      ? `الخصم (${appliedCoupon.code}): -${discount.toFixed(2)} د.أ\n` 
+      : '';
+    
     const message = `مرحباً، أريد طلب المنتجات التالية:\n\n${orderItems}\n\n` +
       `المجموع الفرعي: ${subtotal} د.أ\n` +
+      discountText +
       `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
-      `الإجمالي: ${total} د.أ\n\n` +
+      `الإجمالي: ${total.toFixed(2)} د.أ\n\n` +
       `📱 رقم الهاتف: ${getFullPhone()}\n` +
       `🏙️ المدينة: ${selectedCity}\n` +
       `📍 العنوان التفصيلي: ${customerAddress}\n\n` +
@@ -264,11 +323,57 @@ export default function Cart() {
                 ملخص الطلب
               </h2>
 
+              {/* Coupon Input */}
+              <div className="mb-4">
+                <Label className="text-sm font-medium mb-2 block">كود الخصم</Label>
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-green-600" />
+                      <span className="font-mono font-semibold text-green-700">{appliedCoupon.code}</span>
+                      <span className="text-sm text-green-600">
+                        ({appliedCoupon.discountType === 'percentage' ? `${appliedCoupon.discountValue}%` : `${appliedCoupon.discountValue} د.أ`})
+                      </span>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={handleRemoveCoupon} data-testid="remove-coupon">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="أدخل كود الخصم"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      className="font-mono"
+                      data-testid="coupon-input"
+                    />
+                    <Button 
+                      variant="outline" 
+                      onClick={handleApplyCoupon}
+                      disabled={validateCoupon.isPending}
+                      data-testid="apply-coupon"
+                    >
+                      تطبيق
+                    </Button>
+                  </div>
+                )}
+                {couponError && <p className="text-xs text-destructive mt-1">{couponError}</p>}
+              </div>
+
+              <Separator className="my-4" />
+
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">المجموع الفرعي</span>
                   <span className="text-foreground" data-testid="subtotal">{subtotal} د.أ</span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>الخصم</span>
+                    <span data-testid="discount">-{discount.toFixed(2)} د.أ</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">التوصيل</span>
                   <span className="text-foreground" data-testid="shipping">
@@ -286,7 +391,7 @@ export default function Cart() {
 
               <div className="flex justify-between text-lg font-bold mb-6">
                 <span className="text-foreground">الإجمالي</span>
-                <span className="text-gradient-gold" data-testid="total">{total} د.أ</span>
+                <span className="text-gradient-gold" data-testid="total">{total.toFixed(2)} د.أ</span>
               </div>
 
               <div className="space-y-4">

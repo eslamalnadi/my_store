@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import express from "express";
 import { storage } from "./storage";
-import { insertProductSchema, insertCategorySchema, insertOrderSchema, insertSettingsSchema } from "@shared/schema";
+import { insertProductSchema, insertCategorySchema, insertOrderSchema, insertSettingsSchema, insertCouponSchema } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
 import path from "path";
@@ -461,6 +461,118 @@ export async function registerRoutes(
       res.json({ success: true, message: "All data cleared" });
     } catch (error) {
       res.status(500).json({ error: "Failed to clear all data" });
+    }
+  });
+
+  // Coupon routes
+  app.get("/api/coupons", isAdminAuthenticated, async (req, res) => {
+    try {
+      const coupons = await storage.getAllCoupons();
+      res.json(coupons);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch coupons" });
+    }
+  });
+
+  app.post("/api/coupons", isAdminAuthenticated, async (req, res) => {
+    try {
+      const data = insertCouponSchema.parse(req.body);
+      const coupon = await storage.createCoupon(data);
+      res.status(201).json(coupon);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create coupon" });
+    }
+  });
+
+  app.patch("/api/coupons/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      const data = insertCouponSchema.partial().parse(req.body);
+      const coupon = await storage.updateCoupon(req.params.id, data);
+      if (!coupon) {
+        return res.status(404).json({ error: "Coupon not found" });
+      }
+      res.json(coupon);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update coupon" });
+    }
+  });
+
+  app.delete("/api/coupons/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      const success = await storage.deleteCoupon(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Coupon not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete coupon" });
+    }
+  });
+
+  // Public coupon validation endpoint
+  app.post("/api/validate-coupon", async (req, res) => {
+    try {
+      const { code, subtotal } = req.body;
+      if (!code) {
+        return res.status(400).json({ error: "Coupon code is required" });
+      }
+      
+      const coupon = await storage.getCouponByCode(code);
+      if (!coupon) {
+        return res.status(404).json({ error: "كود الخصم غير صحيح" });
+      }
+      
+      if (!coupon.isActive) {
+        return res.status(400).json({ error: "كود الخصم غير مفعّل" });
+      }
+      
+      if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+        return res.status(400).json({ error: "كود الخصم منتهي الصلاحية" });
+      }
+      
+      if (coupon.maxUses && coupon.maxUses > 0 && (coupon.usedCount || 0) >= coupon.maxUses) {
+        return res.status(400).json({ error: "تم استخدام كود الخصم الحد الأقصى من المرات" });
+      }
+      
+      if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
+        return res.status(400).json({ error: `الحد الأدنى للطلب ${coupon.minOrderAmount} د.أ` });
+      }
+      
+      let discount = 0;
+      if (coupon.discountType === 'percentage') {
+        discount = Math.round(subtotal * (coupon.discountValue / 100));
+      } else {
+        discount = coupon.discountValue;
+      }
+      
+      res.json({ 
+        valid: true, 
+        coupon: {
+          id: coupon.id,
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+        },
+        discount 
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to validate coupon" });
+    }
+  });
+
+  // Increment coupon usage after order
+  app.post("/api/coupons/:id/use", async (req, res) => {
+    try {
+      await storage.incrementCouponUsage(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to increment coupon usage" });
     }
   });
 

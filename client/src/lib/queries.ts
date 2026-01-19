@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Product, Category, Order, Settings, InsertProduct, InsertCategory, InsertOrder, InsertSettings, ProductVariant } from '@shared/schema';
+import type { Product, Category, Order, Settings, InsertProduct, InsertCategory, InsertOrder, InsertSettings, ProductVariant, Coupon, InsertCoupon } from '@shared/schema';
 
 const API_URL = '';
 
@@ -259,6 +259,100 @@ export function useUpdateSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] });
+    },
+  });
+}
+
+// Coupons
+export function useCoupons() {
+  return useQuery<Coupon[]>({
+    queryKey: ['coupons'],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/api/coupons`, { credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to fetch coupons');
+      return res.json();
+    },
+  });
+}
+
+export function useCreateCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (coupon: InsertCoupon) => {
+      const res = await fetch(`${API_URL}/api/coupons`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(coupon),
+      });
+      if (!res.ok) throw new Error('Failed to create coupon');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
+    },
+  });
+}
+
+export function useUpdateCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertCoupon> }) => {
+      const res = await fetch(`${API_URL}/api/coupons/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('Failed to update coupon');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
+    },
+  });
+}
+
+export function useDeleteCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`${API_URL}/api/coupons/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to delete coupon');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
+    },
+  });
+}
+
+export function useValidateCoupon() {
+  return useMutation({
+    mutationFn: async ({ code, subtotal }: { code: string; subtotal: number }) => {
+      const res = await fetch(`${API_URL}/api/validate-coupon`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotal }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to validate coupon');
+      return data;
+    },
+  });
+}
+
+export function useUseCoupon() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`${API_URL}/api/coupons/${id}/use`, {
+        method: 'POST',
+      });
+      if (!res.ok) throw new Error('Failed to use coupon');
+      return res.json();
     },
   });
 }
