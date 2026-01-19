@@ -34,6 +34,7 @@ export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
   const { data: settings } = useSettings();
   const { toast } = useToast();
+  const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,6 +110,10 @@ export default function Cart() {
   };
 
   const handleCheckout = async () => {
+    if (!customerName.trim()) {
+      toast({ title: 'مطلوب', description: 'يرجى إدخال الاسم', variant: 'destructive' });
+      return;
+    }
     if (customerPhone.length !== 8) {
       toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (8 أرقام بعد 07)', variant: 'destructive' });
       return;
@@ -133,7 +138,7 @@ export default function Cart() {
     // Save order to database
     try {
       await createOrder.mutateAsync({
-        customerName: 'عميل',
+        customerName: customerName.trim(),
         customerPhone: getFullPhone(),
         customerAddress: fullAddress,
         items: JSON.stringify(cart.map(item => ({
@@ -173,6 +178,7 @@ export default function Cart() {
       discountText +
       `التوصيل: ${shipping === 0 ? 'مجاني' : shipping + ' د.أ'}\n` +
       `الإجمالي: ${total.toFixed(2)} د.أ\n\n` +
+      `👤 الاسم: ${customerName}\n` +
       `📱 رقم الهاتف: ${getFullPhone()}\n` +
       `🏙️ المدينة: ${selectedCity}\n` +
       `📍 العنوان التفصيلي: ${customerAddress}\n\n` +
@@ -395,6 +401,17 @@ export default function Cart() {
               </div>
 
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="text-sm font-medium">الاسم *</Label>
+                  <Input
+                    id="name"
+                    placeholder="أدخل اسمك"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    data-testid="customer-name"
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
                   <div className="flex items-center border rounded-md bg-background overflow-hidden" dir="ltr">
