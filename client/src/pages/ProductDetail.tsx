@@ -297,17 +297,7 @@ export default function ProductDetail() {
               </Button>
             </div>
 
-            <div className="border-t border-border pt-6 space-y-3">
-              <div className="flex items-center gap-3 text-sm">
-                <span className="text-muted-foreground">التصنيف:</span>
-                <span className="text-foreground">{category?.name}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <span className="text-muted-foreground">رقم المنتج:</span>
-                <span className="text-foreground">#{product.id}</span>
-              </div>
-            </div>
-          </motion.div>
+                      </motion.div>
         </div>
 
         {relatedProducts.length > 0 && (
