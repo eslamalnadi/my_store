@@ -43,20 +43,31 @@ export default function ProductDetail() {
       .map(v => v.size!)
   ));
   
+  const product = products.find(p => p.id === id);
+  
+  // Get the matching variant for current selection
+  const matchingVariant = availableVariants.find(v => 
+    (!hasColors || v.color === selectedColor) && 
+    (!hasSizes || v.size === selectedSize)
+  );
+  
+  // Get max quantity based on variant stock or product stock
+  const maxQuantity = (() => {
+    if (availableVariants.length === 0) {
+      // No variants - use product stock
+      return product?.stock || 0;
+    }
+    // Has variants - use matching variant stock
+    return matchingVariant?.stock || 0;
+  })();
+  
   // Determine if a valid variant is selected for add-to-cart
   const isValidSelection = (() => {
-    // If no variants exist, product can be added
-    if (availableVariants.length === 0) return true;
+    // If no variants exist, product can be added if has stock
+    if (availableVariants.length === 0) return (product?.stock || 0) > 0;
     
-    // Find a matching variant with the selected color and size
-    const matchingVariant = availableVariants.find(v => 
-      (!hasColors || v.color === selectedColor) && 
-      (!hasSizes || v.size === selectedSize)
-    );
     return !!matchingVariant;
   })();
-
-  const product = products.find(p => p.id === id);
   const relatedProducts = products
     .filter(p => p.categoryId === product?.categoryId && p.id !== product?.id && p.stock && p.stock > 0)
     .slice(0, 4);
@@ -83,6 +94,7 @@ export default function ProductDetail() {
 
   const handleColorSelect = (color: string) => {
     setSelectedColor(color);
+    setQuantity(1); // Reset quantity on color change
     // Clear size if no longer available with new color
     const sizesForColor = Array.from(new Set(
       availableVariants.filter(v => v.color === color && v.size).map(v => v.size!)
@@ -94,6 +106,7 @@ export default function ProductDetail() {
 
   const handleSizeSelect = (size: string) => {
     setSelectedSize(size);
+    setQuantity(1); // Reset quantity on size change
     // Clear color if no longer available with new size
     const colorsForSize = Array.from(new Set(
       availableVariants.filter(v => v.size === size && v.color).map(v => v.color!)
@@ -234,21 +247,39 @@ export default function ProductDetail() {
             )}
 
             <div className="flex items-center gap-2 mb-6">
-              {(product.stock && product.stock > 0) ? (
-                <>
-                  <Check className="h-4 w-4 text-green-500" />
-                  <span className="text-sm text-green-600" data-testid="product-stock-status">
-                    متوفر ({product.stock} قطعة)
-                  </span>
-                </>
-              ) : (
-                <>
-                  <XCircle className="h-4 w-4 text-red-500" />
-                  <span className="text-sm text-red-600" data-testid="product-stock-status">
-                    غير متوفر
-                  </span>
-                </>
-              )}
+              {(() => {
+                // Show variant stock if variant is selected, otherwise product stock
+                const displayStock = (hasColors || hasSizes) 
+                  ? (matchingVariant ? matchingVariant.stock : null) 
+                  : product.stock;
+                
+                if (displayStock === null) {
+                  // No variant selected yet
+                  return (
+                    <span className="text-sm text-muted-foreground" data-testid="product-stock-status">
+                      اختر اللون والمقاس لمعرفة التوفر
+                    </span>
+                  );
+                } else if (displayStock > 0) {
+                  return (
+                    <>
+                      <Check className="h-4 w-4 text-green-500" />
+                      <span className="text-sm text-green-600" data-testid="product-stock-status">
+                        متوفر ({displayStock} قطعة)
+                      </span>
+                    </>
+                  );
+                } else {
+                  return (
+                    <>
+                      <XCircle className="h-4 w-4 text-red-500" />
+                      <span className="text-sm text-red-600" data-testid="product-stock-status">
+                        غير متوفر
+                      </span>
+                    </>
+                  );
+                }
+              })()}
             </div>
 
             <div className="flex items-center gap-4 mb-6">
@@ -269,13 +300,18 @@ export default function ProductDetail() {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
-                  onClick={() => setQuantity(Math.min(10, quantity + 1))}
-                  disabled={quantity >= 10}
+                  onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                  disabled={quantity >= maxQuantity || maxQuantity === 0}
                   data-testid="increase-quantity"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
+              {maxQuantity > 0 && maxQuantity <= 5 && (
+                <span className="text-xs text-orange-500">
+                  (متبقي {maxQuantity} فقط)
+                </span>
+              )}
             </div>
 
             <div className="flex gap-3 mb-8">
