@@ -1,5 +1,5 @@
 import { useParams, Link } from 'wouter';
-import { ShoppingBag, Heart, Share2, Minus, Plus, ArrowRight, Check, XCircle } from 'lucide-react';
+import { ShoppingBag, Heart, Share2, Minus, Plus, ArrowRight, ArrowLeft, Check, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
 import { useProducts, useCategories, useProductVariants } from '@/lib/queries';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/lib/language-context';
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +19,8 @@ export default function ProductDetail() {
   const { data: categories = [] } = useCategories();
   const { data: variants = [] } = useProductVariants(id || '');
   const { toast } = useToast();
+  const { t, isRTL } = useLanguage();
+  const ArrowIcon = isRTL ? ArrowRight : ArrowLeft;
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -77,11 +80,11 @@ export default function ProductDetail() {
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-          <h1 className="text-2xl font-bold text-foreground mb-4">المنتج غير موجود</h1>
+          <h1 className="text-2xl font-bold text-foreground mb-4">{t('productNotFound')}</h1>
           <Link href="/products">
             <Button>
-              <ArrowRight className="ml-2 h-4 w-4" />
-              العودة للمنتجات
+              <ArrowIcon className={`${isRTL ? 'ml-2' : 'mr-2'} h-4 w-4`} />
+              {t('backToProducts')}
             </Button>
           </Link>
         </div>
@@ -120,7 +123,7 @@ export default function ProductDetail() {
     addToCart(product, quantity, selectedColor, selectedSize);
     const details = [selectedColor, selectedSize].filter(Boolean).join(' - ');
     toast({
-      title: 'تمت الإضافة للسلة',
+      title: t('addedToCart'),
       description: `${product.name} × ${quantity}${details ? ` - ${details}` : ''}`,
     });
   };
@@ -144,13 +147,13 @@ export default function ProductDetail() {
       try {
         await navigator.clipboard.writeText(productUrl);
         toast({
-          title: 'تم نسخ الرابط',
-          description: 'تم نسخ رابط المنتج للمشاركة',
+          title: t('linkCopied'),
+          description: t('linkCopiedDesc'),
         });
       } catch (err) {
         toast({
-          title: 'خطأ',
-          description: 'لم نتمكن من نسخ الرابط',
+          title: t('error'),
+          description: t('couldNotCopyLink'),
           variant: 'destructive',
         });
       }
@@ -163,9 +166,9 @@ export default function ProductDetail() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-          <Link href="/" className="hover:text-primary transition-colors">الرئيسية</Link>
+          <Link href="/" className="hover:text-primary transition-colors">{t('home')}</Link>
           <span>/</span>
-          <Link href="/products" className="hover:text-primary transition-colors">المنتجات</Link>
+          <Link href="/products" className="hover:text-primary transition-colors">{t('products')}</Link>
           {category && (
             <>
               <span>/</span>
@@ -236,7 +239,7 @@ export default function ProductDetail() {
 
             {availableColors.length > 0 && (
               <div className="mb-6">
-                <span className="text-sm text-muted-foreground mb-2 block">اللون:</span>
+                <span className="text-sm text-muted-foreground mb-2 block">{t('color')}:</span>
                 <div className="flex flex-wrap gap-2">
                   {availableColors.map((color) => (
                     <button
@@ -258,7 +261,7 @@ export default function ProductDetail() {
 
             {availableSizes.length > 0 && (
               <div className="mb-6">
-                <span className="text-sm text-muted-foreground mb-2 block">المقاس:</span>
+                <span className="text-sm text-muted-foreground mb-2 block">{t('size')}:</span>
                 <div className="flex flex-wrap gap-2">
                   {availableSizes.map((size) => (
                     <button
@@ -289,7 +292,7 @@ export default function ProductDetail() {
                   // No variant selected yet
                   return (
                     <span className="text-sm text-muted-foreground" data-testid="product-stock-status">
-                      اختر اللون والمقاس لمعرفة التوفر
+                      {t('selectColorSize')}
                     </span>
                   );
                 } else if (displayStock > 0) {
@@ -297,7 +300,7 @@ export default function ProductDetail() {
                     <>
                       <Check className="h-4 w-4 text-green-500" />
                       <span className="text-sm text-green-600" data-testid="product-stock-status">
-                        متوفر ({displayStock} قطعة)
+                        {t('available')} ({displayStock} {t('piece')})
                       </span>
                     </>
                   );
@@ -306,7 +309,7 @@ export default function ProductDetail() {
                     <>
                       <XCircle className="h-4 w-4 text-red-500" />
                       <span className="text-sm text-red-600" data-testid="product-stock-status">
-                        غير متوفر
+                        {t('outOfStock')}
                       </span>
                     </>
                   );
@@ -315,7 +318,7 @@ export default function ProductDetail() {
             </div>
 
             <div className="flex items-center gap-4 mb-6">
-              <span className="text-sm text-muted-foreground">الكمية:</span>
+              <span className="text-sm text-muted-foreground">{t('quantity')}:</span>
               <div className="flex items-center gap-2 border border-border rounded-lg p-1">
                 <Button
                   variant="ghost"
@@ -341,7 +344,7 @@ export default function ProductDetail() {
               </div>
               {maxQuantity > 0 && maxQuantity <= 5 && (
                 <span className="text-xs text-orange-500">
-                  (متبقي {maxQuantity} فقط)
+                  ({t('onlyRemaining')} {maxQuantity} {t('only')})
                 </span>
               )}
             </div>
@@ -354,8 +357,8 @@ export default function ProductDetail() {
                 disabled={!product.stock || product.stock <= 0 || !isValidSelection}
                 data-testid="add-to-cart-button"
               >
-                <ShoppingBag className="ml-2 h-5 w-5" />
-                {!product.stock || product.stock <= 0 ? 'غير متوفر' : !isValidSelection ? 'اختاري اللون/المقاس' : 'أضيفي للسلة'}
+                <ShoppingBag className={`${isRTL ? 'ml-2' : 'mr-2'} h-5 w-5`} />
+                {!product.stock || product.stock <= 0 ? t('outOfStock') : !isValidSelection ? t('selectColorSizeFirst') : t('addToCart')}
               </Button>
               <Button variant="outline" size="lg" className="px-4" data-testid="wishlist-button">
                 <Heart className="h-5 w-5" />
@@ -371,7 +374,7 @@ export default function ProductDetail() {
         {relatedProducts.length > 0 && (
           <section className="mt-16 lg:mt-20">
             <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground mb-8">
-              منتجات مشابهة
+              {t('relatedProducts')}
             </h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
               {relatedProducts.map((p) => (
