@@ -1,15 +1,17 @@
 import { Link, useLocation } from 'wouter';
-import { ShoppingBag, Menu, X, Search } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useSettings } from '@/lib/queries';
+import { useToast } from '@/hooks/use-toast';
 
 export function Navbar() {
   const [location] = useLocation();
   const { cart } = useStore();
   const { data: settings } = useSettings();
+  const { toast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -26,6 +28,38 @@ export function Navbar() {
       contactSection.scrollIntoView({ behavior: 'smooth' });
     }
     setMobileMenuOpen(false);
+  };
+
+  const handleShareWebsite = async () => {
+    const websiteUrl = window.location.origin;
+    const storeName = settings?.storeName || 'السفيرة';
+    const shareData = {
+      title: storeName,
+      text: `${storeName} - متجر اكسسوارات فاخرة`,
+      url: websiteUrl,
+    };
+    
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        // User cancelled
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(websiteUrl);
+        toast({
+          title: 'تم نسخ الرابط',
+          description: 'تم نسخ رابط الموقع للمشاركة',
+        });
+      } catch (err) {
+        toast({
+          title: 'خطأ',
+          description: 'لم نتمكن من نسخ الرابط',
+          variant: 'destructive',
+        });
+      }
+    }
   };
 
   return (
@@ -61,8 +95,8 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="hidden lg:flex" data-testid="search-button">
-              <Search className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="hidden lg:flex" onClick={handleShareWebsite} data-testid="share-website-button">
+              <Share2 className="h-5 w-5" />
             </Button>
 
             <Link href="/cart">
@@ -107,6 +141,14 @@ export function Navbar() {
                       data-testid="mobile-nav-link-contact"
                     >
                       تواصل معنا
+                    </button>
+                    <button
+                      onClick={() => { handleShareWebsite(); setMobileMenuOpen(false); }}
+                      className="text-lg font-medium transition-colors hover:text-primary text-foreground text-right flex items-center gap-2"
+                      data-testid="mobile-share-button"
+                    >
+                      <Share2 className="h-5 w-5" />
+                      مشاركة الموقع
                     </button>
                   </div>
                 </div>

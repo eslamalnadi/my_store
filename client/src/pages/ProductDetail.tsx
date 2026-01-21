@@ -125,6 +125,38 @@ export default function ProductDetail() {
     });
   };
 
+  const handleShare = async () => {
+    const productUrl = `${window.location.origin}/product/${product.id}`;
+    const shareData = {
+      title: product.name,
+      text: `${product.name} - ${product.price} د.أ`,
+      url: productUrl,
+    };
+    
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        // User cancelled or error
+      }
+    } else {
+      // Fallback: copy link to clipboard
+      try {
+        await navigator.clipboard.writeText(productUrl);
+        toast({
+          title: 'تم نسخ الرابط',
+          description: 'تم نسخ رابط المنتج للمشاركة',
+        });
+      } catch (err) {
+        toast({
+          title: 'خطأ',
+          description: 'لم نتمكن من نسخ الرابط',
+          variant: 'destructive',
+        });
+      }
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -328,7 +360,7 @@ export default function ProductDetail() {
               <Button variant="outline" size="lg" className="px-4" data-testid="wishlist-button">
                 <Heart className="h-5 w-5" />
               </Button>
-              <Button variant="outline" size="lg" className="px-4" data-testid="share-button">
+              <Button variant="outline" size="lg" className="px-4" onClick={handleShare} data-testid="share-button">
                 <Share2 className="h-5 w-5" />
               </Button>
             </div>
