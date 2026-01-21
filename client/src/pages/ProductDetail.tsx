@@ -132,7 +132,7 @@ export default function ProductDetail() {
     const productUrl = `${window.location.origin}/product/${product.id}`;
     const shareData = {
       title: product.name,
-      text: `${product.name} - ${product.price} د.أ`,
+      text: `${product.name} - ${product.price} ${t('currency')}`,
       url: productUrl,
     };
     
@@ -229,7 +229,7 @@ export default function ProductDetail() {
 
             <div className="flex items-center gap-4 mb-6">
               <span className="text-3xl font-bold text-gradient-gold" data-testid="product-detail-price">
-                {product.price} د.أ
+                {product.price} {t('currency')}
               </span>
             </div>
 

@@ -100,6 +100,9 @@ export const translations = {
     pleaseSelectCity: 'يرجى اختيار المدينة',
     pleaseEnterAddress: 'يرجى إدخال عنوان التوصيل التفصيلي',
     
+    // Currency
+    currency: 'د.أ',
+    
     // Cities
     amman: 'عمّان',
     zarqa: 'الزرقاء',
@@ -110,9 +113,9 @@ export const translations = {
     jerash: 'جرش',
     ajloun: 'عجلون',
     karak: 'الكرك',
+    mafraq: 'المفرق',
     maan: 'معان',
     tafilah: 'الطفيلة',
-    mafraq: 'المفرق',
     
     // Messages
     addedToCart: 'تمت الإضافة للسلة',
@@ -256,6 +259,9 @@ export const translations = {
     pleaseSelectCity: 'Please select a city',
     pleaseEnterAddress: 'Please enter your delivery address',
     
+    // Currency
+    currency: 'JD',
+    
     // Cities
     amman: 'Amman',
     zarqa: 'Zarqa',
@@ -266,9 +272,9 @@ export const translations = {
     jerash: 'Jerash',
     ajloun: 'Ajloun',
     karak: 'Karak',
-    maan: 'Maan',
-    tafilah: 'Tafilah',
     mafraq: 'Mafraq',
+    maan: 'Ma\'an',
+    tafilah: 'Tafilah',
     
     // Messages
     addedToCart: 'Added to Cart',

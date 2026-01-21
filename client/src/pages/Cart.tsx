@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { ShoppingBag, Minus, Plus, Trash2, ArrowRight, Phone, MapPin } from 'lucide-react';
+import { ShoppingBag, Minus, Plus, Trash2, ArrowRight, ArrowLeft, Phone, MapPin, Check, X } from 'lucide-react';
 import { useStore } from '@/lib/store-context';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
@@ -13,27 +13,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useSettings, useCreateOrder, useValidateCoupon, useUseCoupon } from '@/lib/queries';
-import { Check, X } from 'lucide-react';
+import { useLanguage } from '@/lib/language-context';
 
 const JORDANIAN_CITIES = [
-  { name: 'عمّان', isAmman: true },
-  { name: 'الزرقاء', isAmman: false },
-  { name: 'إربد', isAmman: false },
-  { name: 'العقبة', isAmman: false },
-  { name: 'السلط', isAmman: false },
-  { name: 'المفرق', isAmman: false },
-  { name: 'الكرك', isAmman: false },
-  { name: 'جرش', isAmman: false },
-  { name: 'عجلون', isAmman: false },
-  { name: 'مادبا', isAmman: false },
-  { name: 'معان', isAmman: false },
-  { name: 'الطفيلة', isAmman: false },
+  { id: 'amman', isAmman: true },
+  { id: 'zarqa', isAmman: false },
+  { id: 'irbid', isAmman: false },
+  { id: 'aqaba', isAmman: false },
+  { id: 'salt', isAmman: false },
+  { id: 'mafraq', isAmman: false },
+  { id: 'karak', isAmman: false },
+  { id: 'jerash', isAmman: false },
+  { id: 'ajloun', isAmman: false },
+  { id: 'madaba', isAmman: false },
+  { id: 'maan', isAmman: false },
+  { id: 'tafilah', isAmman: false },
 ];
 
 export default function Cart() {
   const { cart, updateCartQuantity, removeFromCart, clearCart } = useStore();
   const { data: settings } = useSettings();
   const { toast } = useToast();
+  const { t, isRTL } = useLanguage();
+  const ArrowIcon = isRTL ? ArrowRight : ArrowLeft;
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   
@@ -63,7 +65,7 @@ export default function Cart() {
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const freeThreshold = settings?.freeDeliveryThreshold || 0;
-  const selectedCityData = JORDANIAN_CITIES.find(c => c.name === selectedCity);
+  const selectedCityData = JORDANIAN_CITIES.find(c => c.id === selectedCity);
   const deliveryPrice = selectedCityData?.isAmman 
     ? (settings?.deliveryPrice || 0) 
     : (settings?.deliveryPriceOutside || 0);
@@ -79,7 +81,7 @@ export default function Cart() {
   
   const handleApplyCoupon = () => {
     if (!couponCode.trim()) {
-      setCouponError('يرجى إدخال كود الخصم');
+      setCouponError(t('enterCouponPlease'));
       return;
     }
     setCouponError('');
@@ -92,43 +94,45 @@ export default function Cart() {
             discountType: data.coupon.discountType,
             discountValue: data.coupon.discountValue,
           });
-          toast({ title: 'تم تطبيق الخصم', description: `تم تطبيق كود ${data.coupon.code} بنجاح` });
+          toast({ title: t('couponApplied'), description: t('couponAppliedDesc').replace('{{code}}', data.coupon.code) });
           setCouponCode('');
         } else {
-          setCouponError(data.message || 'كود الخصم غير صالح');
+          setCouponError(data.message || t('couponVerifyError'));
         }
       },
       onError: (error: Error) => {
-        setCouponError(error.message || 'حدث خطأ في التحقق من الكود');
+        setCouponError(error.message || t('couponVerifyError'));
       }
     });
   };
   
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
-    toast({ title: 'تمت الإزالة', description: 'تم إزالة كود الخصم' });
+    toast({ title: t('couponRemoved'), description: t('couponRemovedDesc') });
   };
 
   const handleCheckout = async () => {
     if (!customerName.trim()) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال الاسم', variant: 'destructive' });
+      toast({ title: t('required'), description: t('pleaseEnterName'), variant: 'destructive' });
       return;
     }
     if (customerPhone.length !== 8) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال رقم هاتف صحيح (8 أرقام بعد 07)', variant: 'destructive' });
+      toast({ title: t('required'), description: t('pleaseEnterValidPhone'), variant: 'destructive' });
       return;
     }
     if (!selectedCity) {
-      toast({ title: 'مطلوب', description: 'يرجى اختيار المدينة', variant: 'destructive' });
+      toast({ title: t('required'), description: t('pleaseSelectCity'), variant: 'destructive' });
       return;
     }
     if (!customerAddress.trim()) {
-      toast({ title: 'مطلوب', description: 'يرجى إدخال عنوان التوصيل التفصيلي', variant: 'destructive' });
+      toast({ title: t('required'), description: t('pleaseEnterAddress'), variant: 'destructive' });
       return;
     }
     if (!settings) return;
 
-    const fullAddress = `${selectedCity} - ${customerAddress}`;
+    // Use translated city name for display
+    const displayCityName = t(selectedCity as any);
+    const fullAddress = `${displayCityName} - ${customerAddress}`;
     
     // Record coupon usage if applied
     if (appliedCoupon) {
@@ -160,6 +164,18 @@ export default function Cart() {
       console.error('Failed to save order:', error);
     }
 
+    // Get Arabic city name for WhatsApp message (always in Arabic for store owner)
+    const getCityNameArabic = (cityId: string) => {
+      const cityNames: Record<string, string> = {
+        amman: 'عمّان', zarqa: 'الزرقاء', irbid: 'إربد', aqaba: 'العقبة',
+        salt: 'السلط', mafraq: 'المفرق', karak: 'الكرك', jerash: 'جرش',
+        ajloun: 'عجلون', madaba: 'مادبا', maan: 'معان', tafilah: 'الطفيلة'
+      };
+      return cityNames[cityId] || cityId;
+    };
+    
+    const selectedCityNameArabic = getCityNameArabic(selectedCity);
+    
     const orderItems = cart.map(item => {
       const details = [
         item.color ? `اللون: ${item.color}` : '',
@@ -180,7 +196,7 @@ export default function Cart() {
       `الإجمالي: ${total.toFixed(2)} د.أ\n\n` +
       `👤 الاسم: ${customerName}\n` +
       `📱 رقم الهاتف: ${getFullPhone()}\n` +
-      `🏙️ المدينة: ${selectedCity}\n` +
+      `🏙️ المدينة: ${selectedCityNameArabic}\n` +
       `📍 العنوان التفصيلي: ${customerAddress}\n\n` +
       `شكراً لكم 🙏`;
 
@@ -201,14 +217,14 @@ export default function Cart() {
               <ShoppingBag className="h-12 w-12 text-muted-foreground" />
             </div>
             <h1 className="text-2xl font-bold text-foreground mb-4" data-testid="empty-cart-title">
-              سلة التسوق فارغة
+              {t('emptyCart')}
             </h1>
             <p className="text-muted-foreground mb-8">
-              لم تضف أي منتجات بعد. تصفح مجموعتنا المميزة!
+              {t('emptyCartDesc')}
             </p>
             <Link href="/products">
               <Button size="lg" className="bg-gradient-gold text-background" data-testid="continue-shopping">
-                تصفح المنتجات
+                {t('browseProducts')}
               </Button>
             </Link>
           </div>
@@ -225,11 +241,11 @@ export default function Cart() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground" data-testid="cart-title">
-            سلة التسوق
+            {t('shoppingCart')}
           </h1>
           <Button variant="ghost" onClick={clearCart} className="text-destructive hover:text-destructive" data-testid="clear-cart">
-            <Trash2 className="ml-2 h-4 w-4" />
-            إفراغ السلة
+            <Trash2 className={`${isRTL ? 'ml-2' : 'mr-2'} h-4 w-4`} />
+            {t('clearCart')}
           </Button>
         </div>
 
@@ -264,11 +280,11 @@ export default function Cart() {
                     </Link>
                     {(item.color || item.size) && (
                       <p className="text-sm text-primary mt-1">
-                        {[item.color && `اللون: ${item.color}`, item.size && `المقاس: ${item.size}`].filter(Boolean).join(' | ')}
+                        {[item.color && `${t('color')}: ${item.color}`, item.size && `${t('size')}: ${item.size}`].filter(Boolean).join(' | ')}
                       </p>
                     )}
                     <p className="text-sm text-muted-foreground mt-1">
-                      {item.product.price} د.أ / قطعة
+                      {item.product.price} {t('currency')} / {t('perPiece')}
                     </p>
 
                     <div className="flex items-center justify-between mt-3">
@@ -297,7 +313,7 @@ export default function Cart() {
 
                       <div className="flex items-center gap-4">
                         <span className="font-semibold text-primary">
-                          {item.product.price * item.quantity} د.أ
+                          {item.product.price * item.quantity} {t('currency')}
                         </span>
                         <Button
                           variant="ghost"
@@ -317,8 +333,8 @@ export default function Cart() {
 
             <Link href="/products">
               <Button variant="ghost" className="mt-4" data-testid="continue-shopping-link">
-                <ArrowRight className="ml-2 h-4 w-4" />
-                متابعة التسوق
+                <ArrowIcon className={`${isRTL ? 'ml-2' : 'mr-2'} h-4 w-4`} />
+                {t('continueShopping')}
               </Button>
             </Link>
           </div>
@@ -326,12 +342,12 @@ export default function Cart() {
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl border border-border p-6 sticky top-24">
               <h2 className="font-semibold text-lg text-foreground mb-4" data-testid="order-summary-title">
-                ملخص الطلب
+                {t('orderSummary')}
               </h2>
 
               {/* Coupon Input */}
               <div className="mb-4">
-                <Label className="text-sm font-medium mb-2 block">كود الخصم</Label>
+                <Label className="text-sm font-medium mb-2 block">{t('couponCode')}</Label>
                 {appliedCoupon ? (
                   <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
                     <div className="flex items-center gap-2">
@@ -348,7 +364,7 @@ export default function Cart() {
                 ) : (
                   <div className="flex gap-2">
                     <Input
-                      placeholder="أدخل كود الخصم"
+                      placeholder={t('enterCouponCode')}
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       className="font-mono"
@@ -360,7 +376,7 @@ export default function Cart() {
                       disabled={validateCoupon.isPending}
                       data-testid="apply-coupon"
                     >
-                      تطبيق
+                      {t('applyCoupon')}
                     </Button>
                   </div>
                 )}
@@ -371,24 +387,24 @@ export default function Cart() {
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">المجموع الفرعي</span>
-                  <span className="text-foreground" data-testid="subtotal">{subtotal} د.أ</span>
+                  <span className="text-muted-foreground">{t('subtotal')}</span>
+                  <span className="text-foreground" data-testid="subtotal">{subtotal} {t('currency')}</span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>الخصم</span>
-                    <span data-testid="discount">-{discount.toFixed(2)} د.أ</span>
+                    <span>{t('discount')}</span>
+                    <span data-testid="discount">-{discount.toFixed(2)} {t('currency')}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">التوصيل</span>
+                  <span className="text-muted-foreground">{t('delivery')}</span>
                   <span className="text-foreground" data-testid="shipping">
-                    {shipping === 0 ? 'مجاني' : `${shipping} د.أ`}
+                    {shipping === 0 ? t('freeDelivery') : `${shipping} ${t('currency')}`}
                   </span>
                 </div>
                 {shipping > 0 && freeThreshold > 0 && subtotal < freeThreshold && (
                   <p className="text-xs text-primary">
-                    أضف {freeThreshold - subtotal} د.أ للحصول على توصيل مجاني
+                    {t('addForFreeDelivery').replace('{{amount}}', String(freeThreshold - subtotal))}
                   </p>
                 )}
               </div>
@@ -396,16 +412,16 @@ export default function Cart() {
               <Separator className="my-4" />
 
               <div className="flex justify-between text-lg font-bold mb-6">
-                <span className="text-foreground">الإجمالي</span>
-                <span className="text-gradient-gold" data-testid="total">{total.toFixed(2)} د.أ</span>
+                <span className="text-foreground">{t('total')}</span>
+                <span className="text-gradient-gold" data-testid="total">{total.toFixed(2)} {t('currency')}</span>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm font-medium">الاسم *</Label>
+                  <Label htmlFor="name" className="text-sm font-medium">{t('customerName')} *</Label>
                   <Input
                     id="name"
-                    placeholder="أدخل اسمك"
+                    placeholder={t('enterName')}
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     data-testid="customer-name"
@@ -413,7 +429,7 @@ export default function Cart() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-sm font-medium">رقم الهاتف *</Label>
+                  <Label htmlFor="phone" className="text-sm font-medium">{t('phone')} *</Label>
                   <div className="flex items-center border rounded-md bg-background overflow-hidden" dir="ltr">
                     <span className="bg-muted px-3 py-2 text-foreground font-medium border-l">07</span>
                     <Input
@@ -435,36 +451,36 @@ export default function Cart() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="city" className="text-sm font-medium">المدينة *</Label>
+                  <Label htmlFor="city" className="text-sm font-medium">{t('city')} *</Label>
                   <Select value={selectedCity} onValueChange={setSelectedCity}>
                     <SelectTrigger data-testid="city-select">
-                      <SelectValue placeholder="اختر المدينة" />
+                      <SelectValue placeholder={t('selectCity')} />
                     </SelectTrigger>
                     <SelectContent>
                       {JORDANIAN_CITIES.map((city) => (
-                        <SelectItem key={city.name} value={city.name} data-testid={`city-option-${city.name}`}>
-                          {city.name} {city.isAmman ? '' : `(${settings?.deliveryPriceOutside || 0} د.أ)`}
+                        <SelectItem key={city.id} value={city.id} data-testid={`city-option-${city.id}`}>
+                          {t(city.id as any)} {city.isAmman ? '' : `(${settings?.deliveryPriceOutside || 0} ${t('currency')})`}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {selectedCity && (
                     <p className="text-xs text-muted-foreground">
-                      سعر التوصيل: {shipping === 0 ? 'مجاني' : `${deliveryPrice} د.أ`}
+                      {t('deliveryPrice')}: {shipping === 0 ? t('freeDelivery') : `${deliveryPrice} ${t('currency')}`}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address" className="text-sm font-medium">العنوان التفصيلي *</Label>
+                  <Label htmlFor="address" className="text-sm font-medium">{t('address')} *</Label>
                   <div className="relative">
-                    <MapPin className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <MapPin className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-3 h-4 w-4 text-muted-foreground`} />
                     <Textarea
                       id="address"
-                      placeholder="المنطقة، الشارع، رقم البناية..."
+                      placeholder={t('addressPlaceholder')}
                       value={customerAddress}
                       onChange={(e) => setCustomerAddress(e.target.value)}
-                      className="pr-10 min-h-[80px]"
+                      className={`${isRTL ? 'pr-10' : 'pl-10'} min-h-[80px]`}
                       data-testid="customer-address"
                     />
                   </div>
@@ -478,11 +494,11 @@ export default function Cart() {
                   onClick={handleCheckout}
                   data-testid="checkout-button"
                 >
-                  إتمام الطلب عبر واتساب
+                  {t('orderViaWhatsApp')}
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground mt-4">
-                  سيتم إرسال طلبك عبر واتساب للتأكيد
+                  {t('orderConfirmNote')}
                 </p>
               </div>
             </div>

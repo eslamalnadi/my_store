@@ -16,7 +16,7 @@ import { useLanguage } from '@/lib/language-context';
 export default function Products() {
   const { data: products = [] } = useProducts();
   const { data: categories = [] } = useCategories();
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [location] = useLocation();
   const searchParams = new URLSearchParams(location.split('?')[1] || '');
   const categoryParam = searchParams.get('category');
@@ -94,12 +94,12 @@ export default function Products() {
 
         <div className="flex flex-col lg:flex-row gap-6 mb-8">
           <div className="relative flex-1">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground`} />
             <Input
               placeholder={t('searchProduct')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pr-10"
+              className={isRTL ? 'pr-10' : 'pl-10'}
               data-testid="search-input"
             />
           </div>
@@ -149,7 +149,7 @@ export default function Products() {
 
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground" data-testid="clear-filters">
-                <X className="h-4 w-4 ml-1" />
+                <X className={`h-4 w-4 ${isRTL ? 'ml-1' : 'mr-1'}`} />
                 {t('clearFilters')}
               </Button>
             )}
