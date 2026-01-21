@@ -5,6 +5,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: TranslationKey) => string;
+  tCategory: (slug: string) => string;
   isRTL: boolean;
 }
 
@@ -28,6 +29,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return translations[language][key] || key;
   };
 
+  const tCategory = (slug: string): string => {
+    const categoryKey = slug as TranslationKey;
+    const translated = translations[language][categoryKey];
+    return translated || slug;
+  };
+
   const isRTL = language === 'ar';
 
   useEffect(() => {
@@ -36,7 +43,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language, isRTL]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, isRTL }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, tCategory, isRTL }}>
       {children}
     </LanguageContext.Provider>
   );

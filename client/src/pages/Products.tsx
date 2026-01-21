@@ -16,7 +16,7 @@ import { useLanguage } from '@/lib/language-context';
 export default function Products() {
   const { data: products = [] } = useProducts();
   const { data: categories = [] } = useCategories();
-  const { t, isRTL } = useLanguage();
+  const { t, tCategory, isRTL } = useLanguage();
   const [location] = useLocation();
   const searchParams = new URLSearchParams(location.split('?')[1] || '');
   const categoryParam = searchParams.get('category');
@@ -84,7 +84,7 @@ export default function Products() {
         <div className="mb-8">
           <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2" data-testid="products-page-title">
             {selectedCategory !== 'all'
-              ? categories.find(c => c.slug === selectedCategory)?.name || t('products')
+              ? tCategory(selectedCategory) || t('products')
               : t('allProducts')}
           </h1>
           <p className="text-muted-foreground">
@@ -113,7 +113,7 @@ export default function Products() {
                 <SelectItem value="all">{t('allCategories')}</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat.id} value={cat.slug}>
-                    {cat.name}
+                    {tCategory(cat.slug)}
                   </SelectItem>
                 ))}
               </SelectContent>

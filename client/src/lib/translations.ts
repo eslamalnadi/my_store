@@ -118,16 +118,9 @@ export const translations = {
     tafilah: 'الطفيلة',
     
     // Messages
-    addedToCart: 'تمت الإضافة للسلة',
-    linkCopied: 'تم نسخ الرابط',
-    linkCopiedDesc: 'تم نسخ رابط المنتج للمشاركة',
     websiteLinkCopied: 'تم نسخ رابط الموقع للمشاركة',
-    error: 'خطأ',
-    couldNotCopyLink: 'لم نتمكن من نسخ الرابط',
     
     // Coupon Messages
-    couponApplied: 'تم تطبيق الكوبون',
-    couponRemoved: 'تم إزالة الكوبون',
     invalidCoupon: 'كود غير صالح',
     couponExpired: 'الكوبون منتهي الصلاحية',
     couponUsageLimitReached: 'تم الوصول للحد الأقصى لاستخدام الكوبون',
@@ -158,7 +151,19 @@ export const translations = {
     add: 'إضافة',
     search: 'بحث',
     loading: 'جاري التحميل...',
-    currency: 'د.أ',
+    
+    // Store Name
+    storeName: 'السفيرة',
+    
+    // Category Names (by slug)
+    necklaces: 'قلادات',
+    bracelets: 'أساور',
+    rings: 'خواتم',
+    earrings: 'أقراط',
+    shoes: 'أحذية',
+    bags: 'حقائب',
+    watches: 'ساعات',
+    accessories: 'إكسسوارات',
   },
   en: {
     // Navigation
@@ -277,16 +282,9 @@ export const translations = {
     tafilah: 'Tafilah',
     
     // Messages
-    addedToCart: 'Added to Cart',
-    linkCopied: 'Link Copied',
-    linkCopiedDesc: 'Product link copied to clipboard',
     websiteLinkCopied: 'Website link copied to clipboard',
-    error: 'Error',
-    couldNotCopyLink: 'Could not copy link',
     
     // Coupon Messages
-    couponApplied: 'Coupon Applied',
-    couponRemoved: 'Coupon Removed',
     invalidCoupon: 'Invalid Code',
     couponExpired: 'Coupon Expired',
     couponUsageLimitReached: 'Coupon usage limit reached',
@@ -317,7 +315,19 @@ export const translations = {
     add: 'Add',
     search: 'Search',
     loading: 'Loading...',
-    currency: 'JD',
+    
+    // Store Name
+    storeName: 'Al-Safira',
+    
+    // Category Names (by slug)
+    necklaces: 'Necklaces',
+    bracelets: 'Bracelets',
+    rings: 'Rings',
+    earrings: 'Earrings',
+    shoes: 'Shoes',
+    bags: 'Bags',
+    watches: 'Watches',
+    accessories: 'Accessories',
   }
 } as const;
 

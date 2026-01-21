@@ -14,7 +14,7 @@ function TikTokIcon({ className }: { className?: string }) {
 export function Footer() {
   const { data: settings } = useSettings();
   const { data: categories = [] } = useCategories();
-  const { t } = useLanguage();
+  const { t, tCategory } = useLanguage();
 
   return (
     <footer id="contact" className="bg-card border-t border-border mt-20">
@@ -23,7 +23,7 @@ export function Footer() {
           
           <div className="lg:col-span-1">
             <span className="font-display text-3xl font-bold text-gradient-gold" data-testid="footer-logo">
-              {settings?.storeName || 'السفيرة'}
+              {t('storeName')}
             </span>
             <h3 className="font-semibold text-foreground mt-6 mb-3">{t('aboutUs')}</h3>
             <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
@@ -104,7 +104,7 @@ export function Footer() {
                     className="text-muted-foreground hover:text-primary transition-colors text-sm"
                     data-testid={`footer-category-${category.slug}`}
                   >
-                    {category.name}
+                    {tCategory(category.slug)}
                   </Link>
                 </li>
               ))}
@@ -144,7 +144,7 @@ export function Footer() {
 
         <div className="border-t border-border mt-12 pt-8 text-center">
           <p className="text-muted-foreground text-sm" data-testid="copyright">
-            © {new Date().getFullYear()} {settings?.storeName || 'السفيرة'}. {t('allRightsReserved')}.
+            © {new Date().getFullYear()} {t('storeName')}. {t('allRightsReserved')}.
           </p>
         </div>
       </div>

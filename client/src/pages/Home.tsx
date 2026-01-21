@@ -14,7 +14,7 @@ export default function Home() {
   const { data: featuredProducts = [] } = useFeaturedProducts();
   const { data: categories = [] } = useCategories();
   const { data: allProducts = [] } = useProducts();
-  const { t, language, isRTL } = useLanguage();
+  const { t, tCategory, language, isRTL } = useLanguage();
   
   // Filter out out-of-stock products
   const inStockFeatured = featuredProducts.filter(p => p.stock && p.stock > 0);
@@ -58,7 +58,7 @@ export default function Home() {
             className="max-w-xl mr-auto"
           >
             <h1 className="font-display text-4xl lg:text-6xl font-bold leading-tight mb-8" data-testid="hero-title">
-              <span className="text-gradient-gold">{settings.storeName}</span>
+              <span className="text-gradient-gold">{t('storeName')}</span>
             </h1>
             <div className="flex flex-wrap gap-4">
               <Link href="/products">
@@ -125,7 +125,7 @@ export default function Home() {
                   >
                     <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
                       <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
-                        {category.name}
+                        {tCategory(category.slug)}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
                         {inStockProducts.filter(p => p.categoryId === category.id).length} {t('product')}

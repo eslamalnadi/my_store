@@ -38,7 +38,7 @@ export function Navbar() {
 
   const handleShareWebsite = async () => {
     const websiteUrl = window.location.origin;
-    const storeName = settings?.storeName || 'السفيرة';
+    const storeName = t('storeName');
     const shareData = {
       title: storeName,
       text: `${storeName} - ${language === 'ar' ? 'متجر اكسسوارات فاخرة' : 'Luxury Accessories Store'}`,
@@ -74,7 +74,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           <Link href="/" className="flex items-center gap-2">
             <span className="font-display text-2xl lg:text-3xl font-bold text-gradient-gold" data-testid="logo-text">
-              {settings?.storeName || 'السفيرة'}
+              {t('storeName')}
             </span>
           </Link>
 
@@ -128,7 +128,7 @@ export function Navbar() {
               <SheetContent side="right" className="w-80">
                 <div className="flex flex-col gap-6 mt-8">
                   <span className="font-display text-2xl font-bold text-gradient-gold">
-                    {settings?.storeName || 'السفيرة'}
+                    {t('storeName')}
                   </span>
                   <div className="flex flex-col gap-4">
                     {navLinks.map((link) => (
