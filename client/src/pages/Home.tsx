@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { ArrowLeft, Sparkles, Truck, Shield, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, Truck, Shield, RefreshCw } from 'lucide-react';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { ProductCard } from '@/components/store/ProductCard';
@@ -7,26 +7,33 @@ import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import heroImage from '@assets/generated_images/luxury_accessories_hero_image.png';
 import { useSettings, useFeaturedProducts, useCategories, useProducts } from '@/lib/queries';
+import { useLanguage } from '@/lib/language-context';
 
 export default function Home() {
   const { data: settings } = useSettings();
   const { data: featuredProducts = [] } = useFeaturedProducts();
   const { data: categories = [] } = useCategories();
   const { data: allProducts = [] } = useProducts();
+  const { t, language, isRTL } = useLanguage();
   
   // Filter out out-of-stock products
   const inStockFeatured = featuredProducts.filter(p => p.stock && p.stock > 0);
   const inStockProducts = allProducts.filter(p => p.stock && p.stock > 0);
 
   if (!settings) {
-    return <div>Loading...</div>;
+    return <div>{t('loading')}</div>;
   }
 
-  const features = [
+  const features = language === 'ar' ? [
     { icon: Sparkles, title: 'جودة عالية', description: 'منتجات مختارة بعناية' },
     { icon: Truck, title: 'توصيل سريع', description: 'شحن لجميع المناطق' },
     { icon: Shield, title: 'ضمان الجودة', description: 'استبدال خلال 3 أيام' },
     { icon: RefreshCw, title: 'إرجاع سهل', description: 'سياسة إرجاع مرنة' },
+  ] : [
+    { icon: Sparkles, title: 'High Quality', description: 'Carefully selected products' },
+    { icon: Truck, title: 'Fast Delivery', description: 'Shipping to all areas' },
+    { icon: Shield, title: 'Quality Guarantee', description: 'Exchange within 3 days' },
+    { icon: RefreshCw, title: 'Easy Returns', description: 'Flexible return policy' },
   ];
 
   return (
@@ -56,13 +63,13 @@ export default function Home() {
             <div className="flex flex-wrap gap-4">
               <Link href="/products">
                 <Button size="lg" className="bg-gradient-gold hover:opacity-90 text-background font-semibold px-8" data-testid="shop-now-button">
-                  تسوق الآن
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  {t('shopNow')}
+                  {isRTL ? <ArrowLeft className="mr-2 h-4 w-4" /> : <ArrowRight className="ml-2 h-4 w-4" />}
                 </Button>
               </Link>
               <Link href="/products?featured=true">
                 <Button size="lg" variant="outline" className="border-primary/30 hover:bg-primary/10" data-testid="featured-button">
-                  المنتجات المميزة
+                  {t('featuredProducts')}
                 </Button>
               </Link>
             </div>
@@ -99,7 +106,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground" data-testid="categories-title">
-              التصنيفات
+              {t('categories')}
             </h2>
           </div>
 
@@ -121,7 +128,7 @@ export default function Home() {
                         {category.name}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {inStockProducts.filter(p => p.categoryId === category.id).length} منتج
+                        {inStockProducts.filter(p => p.categoryId === category.id).length} {t('product')}
                       </p>
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-right" />
@@ -138,13 +145,13 @@ export default function Home() {
           <div className="flex items-center justify-between mb-12">
             <div>
               <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground" data-testid="featured-products-title">
-                منتجات مميزة
+                {t('featuredProducts')}
               </h2>
             </div>
             <Link href="/products">
               <Button variant="outline" className="hidden sm:flex" data-testid="view-all-button">
-                عرض الكل
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t('viewAll')}
+                {isRTL ? <ArrowLeft className="mr-2 h-4 w-4" /> : <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
             </Link>
           </div>
@@ -158,8 +165,8 @@ export default function Home() {
           <div className="mt-8 text-center sm:hidden">
             <Link href="/products">
               <Button variant="outline" data-testid="view-all-mobile-button">
-                عرض جميع المنتجات
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t('viewAllProducts')}
+                {isRTL ? <ArrowLeft className="mr-2 h-4 w-4" /> : <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
             </Link>
           </div>

@@ -20,6 +20,10 @@ export const translations = {
     relatedProducts: 'منتجات مشابهة',
     productNotFound: 'المنتج غير موجود',
     backToProducts: 'العودة للمنتجات',
+    categories: 'التصنيفات',
+    viewAll: 'عرض الكل',
+    viewAllProducts: 'عرض جميع المنتجات',
+    product: 'منتج',
     
     // Product Details
     color: 'اللون',
@@ -90,12 +94,15 @@ export const translations = {
     followUs: 'تابعونا',
     location: 'الموقع',
     allRightsReserved: 'جميع الحقوق محفوظة',
+    quickLinks: 'روابط سريعة',
+    instagram: 'انستغرام',
+    facebook: 'فيسبوك',
+    whatsapp: 'واتساب',
     
     // Admin
     admin: 'لوحة التحكم',
     dashboard: 'الرئيسية',
     orders: 'الطلبات',
-    categories: 'التصنيفات',
     settings: 'الإعدادات',
     coupons: 'كوبونات الخصم',
     
@@ -128,6 +135,10 @@ export const translations = {
     relatedProducts: 'Related Products',
     productNotFound: 'Product not found',
     backToProducts: 'Back to Products',
+    categories: 'Categories',
+    viewAll: 'View All',
+    viewAllProducts: 'View All Products',
+    product: 'product',
     
     // Product Details
     color: 'Color',
@@ -198,12 +209,15 @@ export const translations = {
     followUs: 'Follow Us',
     location: 'Location',
     allRightsReserved: 'All Rights Reserved',
+    quickLinks: 'Quick Links',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
+    whatsapp: 'WhatsApp',
     
     // Admin
     admin: 'Admin Panel',
     dashboard: 'Dashboard',
     orders: 'Orders',
-    categories: 'Categories',
     settings: 'Settings',
     coupons: 'Coupons',
     

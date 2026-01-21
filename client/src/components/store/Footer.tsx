@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { Instagram, Facebook, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
 import { useSettings, useCategories } from '@/lib/queries';
+import { useLanguage } from '@/lib/language-context';
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -13,6 +14,7 @@ function TikTokIcon({ className }: { className?: string }) {
 export function Footer() {
   const { data: settings } = useSettings();
   const { data: categories = [] } = useCategories();
+  const { t } = useLanguage();
 
   return (
     <footer id="contact" className="bg-card border-t border-border mt-20">
@@ -23,14 +25,14 @@ export function Footer() {
             <span className="font-display text-3xl font-bold text-gradient-gold" data-testid="footer-logo">
               {settings?.storeName || 'السفيرة'}
             </span>
-            <h3 className="font-semibold text-foreground mt-6 mb-3">من نحن</h3>
+            <h3 className="font-semibold text-foreground mt-6 mb-3">{t('aboutUs')}</h3>
             <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
               {settings?.aboutUs || 'متجر السفيرة للإكسسوارات الفاخرة - نقدم لك أرقى المجوهرات والإكسسوارات بتصاميم عصرية وجودة عالية. نحرص على اختيار كل قطعة بعناية لتناسب ذوقك الرفيع وتضيف لمسة أناقة لإطلالتك.'}
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground mb-4">تابعنا على السوشال ميديا</h3>
+            <h3 className="font-semibold text-foreground mb-4">{t('followUs')}</h3>
             <div className="space-y-4">
               {settings?.instagram && (
                 <a
@@ -43,7 +45,7 @@ export function Footer() {
                   <div className="p-2 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
                     <Instagram className="h-5 w-5" />
                   </div>
-                  <span className="text-sm">انستغرام</span>
+                  <span className="text-sm">{t('instagram')}</span>
                 </a>
               )}
               {settings?.facebook && (
@@ -57,7 +59,7 @@ export function Footer() {
                   <div className="p-2 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
                     <Facebook className="h-5 w-5" />
                   </div>
-                  <span className="text-sm">فيسبوك</span>
+                  <span className="text-sm">{t('facebook')}</span>
                 </a>
               )}
               {settings?.whatsapp && (
@@ -71,28 +73,28 @@ export function Footer() {
                   <div className="p-2 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
                     <MessageCircle className="h-5 w-5" />
                   </div>
-                  <span className="text-sm">واتساب</span>
+                  <span className="text-sm">{t('whatsapp')}</span>
                 </a>
               )}
             </div>
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground mb-4">روابط سريعة</h3>
+            <h3 className="font-semibold text-foreground mb-4">{t('quickLinks')}</h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-                  الرئيسية
+                  {t('home')}
                 </Link>
               </li>
               <li>
                 <Link href="/products" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-                  جميع المنتجات
+                  {t('allProducts')}
                 </Link>
               </li>
               <li>
                 <Link href="/cart" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-                  سلة التسوق
+                  {t('shoppingCart')}
                 </Link>
               </li>
               {categories.map((category) => (
@@ -110,7 +112,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground mb-4">تواصل معنا</h3>
+            <h3 className="font-semibold text-foreground mb-4">{t('contactUs')}</h3>
             <ul className="space-y-4">
               {settings?.whatsapp && (
                 <li className="flex items-center gap-3">
@@ -142,7 +144,7 @@ export function Footer() {
 
         <div className="border-t border-border mt-12 pt-8 text-center">
           <p className="text-muted-foreground text-sm" data-testid="copyright">
-            © {new Date().getFullYear()} {settings?.storeName || 'السفيرة'}. جميع الحقوق محفوظة.
+            © {new Date().getFullYear()} {settings?.storeName || 'السفيرة'}. {t('allRightsReserved')}.
           </p>
         </div>
       </div>
