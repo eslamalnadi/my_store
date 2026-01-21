@@ -14,7 +14,7 @@ function TikTokIcon({ className }: { className?: string }) {
 export function Footer() {
   const { data: settings } = useSettings();
   const { data: categories = [] } = useCategories();
-  const { t, tCategory } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <footer id="contact" className="bg-card border-t border-border mt-20">
@@ -104,7 +104,7 @@ export function Footer() {
                     className="text-muted-foreground hover:text-primary transition-colors text-sm"
                     data-testid={`footer-category-${category.slug}`}
                   >
-                    {tCategory(category.slug)}
+                    {language === 'en' && category.nameEn ? category.nameEn : category.name}
                   </Link>
                 </li>
               ))}

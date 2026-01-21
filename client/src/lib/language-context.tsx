@@ -5,7 +5,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: TranslationKey) => string;
-  tCategory: (slug: string) => string;
+  tCategory: (slug: string, nameEn?: string | null) => string;
   isRTL: boolean;
 }
 
@@ -29,7 +29,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return translations[language][key] || key;
   };
 
-  const tCategory = (slug: string): string => {
+  const tCategory = (slug: string, nameEn?: string | null): string => {
+    if (language === 'en' && nameEn) {
+      return nameEn;
+    }
     const categoryKey = slug as TranslationKey;
     const translated = translations[language][categoryKey];
     return translated || slug;

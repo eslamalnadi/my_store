@@ -36,7 +36,9 @@ export default function AdminProducts() {
 
   const [formData, setFormData] = useState({
     name: '',
+    nameEn: '',
     description: '',
+    descriptionEn: '',
     price: '',
     categoryId: '',
     image: '',
@@ -114,7 +116,9 @@ export default function AdminProducts() {
   const resetForm = () => {
     setFormData({
       name: '',
+      nameEn: '',
       description: '',
+      descriptionEn: '',
       price: '',
       categoryId: '',
       image: '',
@@ -161,7 +165,9 @@ export default function AdminProducts() {
 
     createProduct.mutate({
       name: formData.name,
+      nameEn: formData.nameEn || null,
       description: formData.description,
+      descriptionEn: formData.descriptionEn || null,
       price: Number(formData.price),
       categoryId: formData.categoryId,
       image: formData.image || '',
@@ -194,7 +200,9 @@ export default function AdminProducts() {
       id: editingProduct.id,
       data: {
         name: formData.name,
+        nameEn: formData.nameEn || null,
         description: formData.description,
+        descriptionEn: formData.descriptionEn || null,
         price: Number(formData.price),
         categoryId: formData.categoryId,
         image: formData.image,
@@ -231,7 +239,9 @@ export default function AdminProducts() {
     setEditingProduct(product);
     setFormData({
       name: product.name,
+      nameEn: product.nameEn || '',
       description: product.description,
+      descriptionEn: product.descriptionEn || '',
       price: product.price.toString(),
       categoryId: product.categoryId || '',
       image: product.image,
@@ -265,24 +275,50 @@ export default function AdminProducts() {
 
   const productFormContent = (
     <div className="grid gap-4 py-4">
-      <div className="space-y-2">
-        <Label htmlFor="name">اسم المنتج *</Label>
-        <Input
-          id="name"
-          value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          data-testid="product-name-input"
-        />
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">اسم المنتج (عربي) *</Label>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            data-testid="product-name-input"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="nameEn">اسم المنتج (إنجليزي)</Label>
+          <Input
+            id="nameEn"
+            value={formData.nameEn}
+            onChange={(e) => setFormData({ ...formData, nameEn: e.target.value })}
+            dir="ltr"
+            placeholder="Product Name in English"
+            data-testid="product-name-en-input"
+          />
+        </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">الوصف</Label>
-        <Textarea
-          id="description"
-          value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          data-testid="product-description-input"
-        />
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="description">الوصف (عربي)</Label>
+          <Textarea
+            id="description"
+            value={formData.description}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            data-testid="product-description-input"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="descriptionEn">الوصف (إنجليزي)</Label>
+          <Textarea
+            id="descriptionEn"
+            value={formData.descriptionEn}
+            onChange={(e) => setFormData({ ...formData, descriptionEn: e.target.value })}
+            dir="ltr"
+            placeholder="Product description in English"
+            data-testid="product-description-en-input"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">

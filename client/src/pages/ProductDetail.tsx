@@ -19,7 +19,7 @@ export default function ProductDetail() {
   const { data: categories = [] } = useCategories();
   const { data: variants = [] } = useProductVariants(id || '');
   const { toast } = useToast();
-  const { t, isRTL } = useLanguage();
+  const { t, language, isRTL } = useLanguage();
   const ArrowIcon = isRTL ? ArrowRight : ArrowLeft;
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
@@ -74,6 +74,9 @@ export default function ProductDetail() {
   const relatedProducts = products
     .filter(p => p.categoryId === product?.categoryId && p.id !== product?.id && p.stock && p.stock > 0)
     .slice(0, 4);
+  
+  const displayName = language === 'en' && product?.nameEn ? product.nameEn : product?.name || '';
+  const displayDescription = language === 'en' && product?.descriptionEn ? product.descriptionEn : product?.description || '';
 
   if (!product) {
     return (
@@ -218,12 +221,12 @@ export default function ProductDetail() {
               {category && (
                 <Link href={`/products?category=${category.slug}`}>
                   <Badge variant="secondary" className="mb-3" data-testid="product-category">
-                    {category.name}
+                    {language === 'en' && category.nameEn ? category.nameEn : category.name}
                   </Badge>
                 </Link>
               )}
               <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2" data-testid="product-detail-name">
-                {product.name}
+                {displayName}
               </h1>
             </div>
 
@@ -234,7 +237,7 @@ export default function ProductDetail() {
             </div>
 
             <p className="text-foreground leading-relaxed mb-6" data-testid="product-detail-description">
-              {product.description}
+              {displayDescription}
             </p>
 
             {availableColors.length > 0 && (

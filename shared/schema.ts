@@ -11,6 +11,7 @@ export * from "./models/auth";
 export const categories = pgTable("categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  nameEn: text("name_en"),
   slug: text("slug").notNull().unique(),
   image: text("image"),
 });
@@ -26,7 +27,9 @@ export type Category = typeof categories.$inferSelect;
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  nameEn: text("name_en"),
   description: text("description").notNull(),
+  descriptionEn: text("description_en"),
   price: integer("price").notNull(),
   image: text("image").notNull(),
   video: text("video"),

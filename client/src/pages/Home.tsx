@@ -125,7 +125,7 @@ export default function Home() {
                   >
                     <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
                       <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
-                        {tCategory(category.slug)}
+                        {language === 'en' && category.nameEn ? category.nameEn : category.name}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
                         {inStockProducts.filter(p => p.categoryId === category.id).length} {t('product')}

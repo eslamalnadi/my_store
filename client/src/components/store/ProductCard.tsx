@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
+import { useLanguage } from '@/lib/language-context';
 
 interface ProductCardProps {
   product: Product;
@@ -12,6 +13,10 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useStore();
+  const { language, t } = useLanguage();
+  
+  const displayName = language === 'en' && product.nameEn ? product.nameEn : product.name;
+  const displayDescription = language === 'en' && product.descriptionEn ? product.descriptionEn : product.description;
 
   return (
     <motion.div
@@ -25,13 +30,13 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="relative aspect-square overflow-hidden bg-muted">
           <img
             src={product.image}
-            alt={product.name}
+            alt={displayName}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             data-testid={`product-image-${product.id}`}
           />
           {product.featured && (
             <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground" data-testid={`product-featured-${product.id}`}>
-              مميز
+              {t('featuredProducts').split(' ')[0]}
             </Badge>
           )}
           <button
@@ -46,17 +51,17 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="p-4">
         <Link href={`/product/${product.id}`}>
           <h3 className="font-medium text-foreground mb-1 line-clamp-1 hover:text-primary transition-colors" data-testid={`product-name-${product.id}`}>
-            {product.name}
+            {displayName}
           </h3>
         </Link>
         <p className="text-sm text-muted-foreground line-clamp-1 mb-3" data-testid={`product-description-${product.id}`}>
-          {product.description}
+          {displayDescription}
         </p>
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-bold text-primary text-lg" data-testid={`product-price-${product.id}`}>
-              {product.price} د.أ
+              {product.price} {t('currency')}
             </span>
           </div>
           <Button

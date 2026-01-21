@@ -23,11 +23,12 @@ export default function AdminCategories() {
 
   const [formData, setFormData] = useState({
     name: '',
+    nameEn: '',
     slug: '',
   });
 
   const resetForm = () => {
-    setFormData({ name: '', slug: '' });
+    setFormData({ name: '', nameEn: '', slug: '' });
   };
 
   const handleAddCategory = () => {
@@ -38,6 +39,7 @@ export default function AdminCategories() {
 
     createCategory.mutate({
       name: formData.name,
+      nameEn: formData.nameEn || null,
       slug: formData.slug,
     }, {
       onSuccess: () => {
@@ -58,6 +60,7 @@ export default function AdminCategories() {
       id: editingCategory.id,
       data: {
         name: formData.name,
+        nameEn: formData.nameEn || null,
         slug: formData.slug,
       }
     }, {
@@ -98,6 +101,7 @@ export default function AdminCategories() {
     setEditingCategory(category);
     setFormData({
       name: category.name,
+      nameEn: category.nameEn || '',
       slug: category.slug,
     });
   };
@@ -109,12 +113,24 @@ export default function AdminCategories() {
   const categoryFormContent = (
     <div className="grid gap-4 py-4">
       <div className="space-y-2">
-        <Label htmlFor="cat-name">اسم التصنيف *</Label>
+        <Label htmlFor="cat-name">اسم التصنيف (عربي) *</Label>
         <Input
           id="cat-name"
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           data-testid="category-name-input"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="cat-name-en">اسم التصنيف (إنجليزي)</Label>
+        <Input
+          id="cat-name-en"
+          value={formData.nameEn}
+          onChange={(e) => setFormData({ ...formData, nameEn: e.target.value })}
+          dir="ltr"
+          placeholder="e.g. Necklaces"
+          data-testid="category-name-en-input"
         />
       </div>
 
