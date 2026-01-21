@@ -1,26 +1,32 @@
 import { Link, useLocation } from 'wouter';
-import { ShoppingBag, Menu, X, Search, Share2 } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, Share2, Globe } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '@/lib/store-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useSettings } from '@/lib/queries';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/lib/language-context';
 
 export function Navbar() {
   const [location] = useLocation();
   const { cart } = useStore();
   const { data: settings } = useSettings();
   const { toast } = useToast();
+  const { language, setLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const navLinks = [
-    { href: '/', label: 'الرئيسية' },
-    { href: '/products', label: 'المنتجات' },
-    { href: '/cart', label: 'السلة' },
+    { href: '/', label: t('home') },
+    { href: '/products', label: t('products') },
+    { href: '/cart', label: t('cart') },
   ];
+
+  const toggleLanguage = () => {
+    setLanguage(language === 'ar' ? 'en' : 'ar');
+  };
 
   const scrollToContact = () => {
     const contactSection = document.getElementById('contact');
@@ -35,7 +41,7 @@ export function Navbar() {
     const storeName = settings?.storeName || 'السفيرة';
     const shareData = {
       title: storeName,
-      text: `${storeName} - متجر اكسسوارات فاخرة`,
+      text: `${storeName} - ${language === 'ar' ? 'متجر اكسسوارات فاخرة' : 'Luxury Accessories Store'}`,
       url: websiteUrl,
     };
     
@@ -49,13 +55,13 @@ export function Navbar() {
       try {
         await navigator.clipboard.writeText(websiteUrl);
         toast({
-          title: 'تم نسخ الرابط',
-          description: 'تم نسخ رابط الموقع للمشاركة',
+          title: t('linkCopied'),
+          description: t('websiteLinkCopied'),
         });
       } catch (err) {
         toast({
-          title: 'خطأ',
-          description: 'لم نتمكن من نسخ الرابط',
+          title: t('error'),
+          description: t('couldNotCopyLink'),
           variant: 'destructive',
         });
       }
@@ -90,11 +96,14 @@ export function Navbar() {
               className="text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
               data-testid="nav-link-contact"
             >
-              تواصل معنا
+              {t('contactUs')}
             </button>
           </div>
 
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" className="hidden lg:flex" onClick={toggleLanguage} data-testid="language-switcher">
+              <span className="text-sm font-medium">{language === 'ar' ? 'EN' : 'عربي'}</span>
+            </Button>
             <Button variant="ghost" size="icon" className="hidden lg:flex" onClick={handleShareWebsite} data-testid="share-website-button">
               <Share2 className="h-5 w-5" />
             </Button>
@@ -140,7 +149,7 @@ export function Navbar() {
                       className="text-lg font-medium transition-colors hover:text-primary text-foreground text-right"
                       data-testid="mobile-nav-link-contact"
                     >
-                      تواصل معنا
+                      {t('contactUs')}
                     </button>
                     <button
                       onClick={() => { handleShareWebsite(); setMobileMenuOpen(false); }}
@@ -148,7 +157,15 @@ export function Navbar() {
                       data-testid="mobile-share-button"
                     >
                       <Share2 className="h-5 w-5" />
-                      مشاركة الموقع
+                      {t('shareWebsite')}
+                    </button>
+                    <button
+                      onClick={() => { toggleLanguage(); setMobileMenuOpen(false); }}
+                      className="text-lg font-medium transition-colors hover:text-primary text-foreground text-right flex items-center gap-2"
+                      data-testid="mobile-language-switcher"
+                    >
+                      <Globe className="h-5 w-5" />
+                      {language === 'ar' ? 'English' : 'العربية'}
                     </button>
                   </div>
                 </div>
