@@ -11,10 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Checkbox } from '@/components/ui/checkbox';
 import { motion } from 'framer-motion';
+import { useLanguage } from '@/lib/language-context';
 
 export default function Products() {
   const { data: products = [] } = useProducts();
   const { data: categories = [] } = useCategories();
+  const { t } = useLanguage();
   const [location] = useLocation();
   const searchParams = new URLSearchParams(location.split('?')[1] || '');
   const categoryParam = searchParams.get('category');
@@ -82,11 +84,11 @@ export default function Products() {
         <div className="mb-8">
           <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2" data-testid="products-page-title">
             {selectedCategory !== 'all'
-              ? categories.find(c => c.slug === selectedCategory)?.name || 'المنتجات'
-              : 'جميع المنتجات'}
+              ? categories.find(c => c.slug === selectedCategory)?.name || t('products')
+              : t('allProducts')}
           </h1>
           <p className="text-muted-foreground">
-            {filteredProducts.length} منتج متوفر
+            {filteredProducts.length} {t('productsAvailable')}
           </p>
         </div>
 
@@ -94,7 +96,7 @@ export default function Products() {
           <div className="relative flex-1">
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="ابحثي عن منتج..."
+              placeholder={t('searchProduct')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pr-10"
@@ -105,10 +107,10 @@ export default function Products() {
           <div className="flex gap-3">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className="w-40" data-testid="category-filter">
-                <SelectValue placeholder="التصنيف" />
+                <SelectValue placeholder={t('categories')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">جميع التصنيفات</SelectItem>
+                <SelectItem value="all">{t('allCategories')}</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat.id} value={cat.slug}>
                     {cat.name}
@@ -119,13 +121,13 @@ export default function Products() {
 
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-40" data-testid="sort-filter">
-                <SelectValue placeholder="ترتيب حسب" />
+                <SelectValue placeholder={t('sortBy')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="newest">الأحدث</SelectItem>
-                <SelectItem value="price-low">السعر: من الأقل</SelectItem>
-                <SelectItem value="price-high">السعر: من الأعلى</SelectItem>
-                <SelectItem value="name">الاسم</SelectItem>
+                <SelectItem value="newest">{t('newest')}</SelectItem>
+                <SelectItem value="price-low">{t('priceLowToHigh')}</SelectItem>
+                <SelectItem value="price-high">{t('priceHighToLow')}</SelectItem>
+                <SelectItem value="name">{t('name')}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -137,10 +139,10 @@ export default function Products() {
               </SheetTrigger>
               <SheetContent side="right">
                 <SheetHeader>
-                  <SheetTitle>فلترة المنتجات</SheetTitle>
+                  <SheetTitle>{t('filterProducts')}</SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 space-y-6">
-                  <p className="text-sm text-muted-foreground">استخدم الفلاتر لتصفية المنتجات</p>
+                  <p className="text-sm text-muted-foreground">{t('useFilters')}</p>
                 </div>
               </SheetContent>
             </Sheet>
@@ -148,7 +150,7 @@ export default function Products() {
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground" data-testid="clear-filters">
                 <X className="h-4 w-4 ml-1" />
-                مسح الفلاتر
+                {t('clearFilters')}
               </Button>
             )}
           </div>
@@ -170,10 +172,10 @@ export default function Products() {
         ) : (
           <div className="text-center py-16">
             <p className="text-muted-foreground text-lg mb-4" data-testid="no-products-message">
-              لا توجد منتجات مطابقة لبحثك
+              {t('noProductsFound')}
             </p>
             <Button variant="outline" onClick={clearFilters}>
-              عرض جميع المنتجات
+              {t('viewAllProducts')}
             </Button>
           </div>
         )}
