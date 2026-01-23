@@ -97,6 +97,11 @@ export async function registerRoutes(
     res.json({ isAdmin: req.session?.isAdmin === true });
   });
 
+  // Health check endpoint for Render
+  app.get("/api/health", (req, res) => {
+    res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
   // Image upload endpoint with error handling
   app.post("/api/upload", isAdminAuthenticated, (req: Request, res: Response, next: NextFunction) => {
     upload.single('image')(req, res, (err: any) => {
