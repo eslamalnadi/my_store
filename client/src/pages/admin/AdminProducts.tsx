@@ -44,6 +44,7 @@ export default function AdminProducts() {
     image: '',
     video: '',
     featured: false,
+    simpleStock: '',
   });
   const [productVariants, setProductVariants] = useState<ProductVariantForm[]>([]);
   const [newVariantColor, setNewVariantColor] = useState('');
@@ -124,6 +125,7 @@ export default function AdminProducts() {
       image: '',
       video: '',
       featured: false,
+      simpleStock: '',
     });
     setProductVariants([]);
     setNewVariantColor('');
@@ -160,7 +162,10 @@ export default function AdminProducts() {
       return;
     }
 
-    const totalStock = productVariants.reduce((sum, v) => sum + v.stock, 0);
+    // Use simple stock if no variants, otherwise sum variant stocks
+    const totalStock = productVariants.length > 0 
+      ? productVariants.reduce((sum, v) => sum + v.stock, 0)
+      : Number(formData.simpleStock) || 0;
     const colors = productVariants.filter(v => v.color).map(v => v.color!);
 
     createProduct.mutate({
@@ -193,7 +198,10 @@ export default function AdminProducts() {
   const handleEditProduct = () => {
     if (!editingProduct) return;
 
-    const totalStock = productVariants.reduce((sum, v) => sum + v.stock, 0);
+    // Use simple stock if no variants, otherwise sum variant stocks
+    const totalStock = productVariants.length > 0 
+      ? productVariants.reduce((sum, v) => sum + v.stock, 0)
+      : Number(formData.simpleStock) || 0;
     const colors = productVariants.filter(v => v.color).map(v => v.color!);
 
     updateProductMutation.mutate({
@@ -213,7 +221,9 @@ export default function AdminProducts() {
       }
     }, {
       onSuccess: () => {
-        setProductVariantsMutation.mutate({ productId: editingProduct.id, variants: productVariants });
+        if (productVariants.length > 0) {
+          setProductVariantsMutation.mutate({ productId: editingProduct.id, variants: productVariants });
+        }
         toast({ title: 'تم بنجاح', description: 'تم تحديث المنتج' });
         setEditingProduct(null);
         resetForm();
@@ -247,13 +257,18 @@ export default function AdminProducts() {
       image: product.image,
       video: product.video || '',
       featured: product.featured || false,
+      simpleStock: (product.stock || 0).toString(),
     });
     // Load variants from API
     try {
       const res = await fetch(`/api/products/${product.id}/variants`);
       if (res.ok) {
         const variants = await res.json();
-        setProductVariants(variants.map((v: any) => ({ color: v.color || null, size: v.size || null, stock: v.stock })));
+        if (variants.length > 0) {
+          setProductVariants(variants.map((v: any) => ({ color: v.color || null, size: v.size || null, stock: v.stock })));
+        } else {
+          setProductVariants([]);
+        }
       } else {
         // Fallback: use colors array from product if no variants exist
         if (product.colors && product.colors.length > 0) {
@@ -431,19 +446,39 @@ export default function AdminProducts() {
       </div>
 
       <div className="space-y-2">
-        <Label>الألوان والمقاسات والكميات</Label>
+        <Label htmlFor="simpleStock">الكمية المتوفرة *</Label>
+        {productVariants.length === 0 ? (
+          <Input
+            id="simpleStock"
+            type="number"
+            value={formData.simpleStock}
+            onChange={(e) => setFormData({ ...formData, simpleStock: e.target.value })}
+            placeholder="أدخل الكمية المتوفرة"
+            min="0"
+            data-testid="simple-stock-input"
+          />
+        ) : (
+          <div className="text-sm text-muted-foreground p-2 bg-muted rounded">
+            الكمية تُحسب من المتغيرات أدناه: {productVariants.reduce((sum, v) => sum + v.stock, 0)} قطعة
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label>الألوان والمقاسات (اختياري)</Label>
+        <p className="text-xs text-muted-foreground">أضف متغيرات إذا كان المنتج متوفر بألوان أو مقاسات مختلفة</p>
         <div className="flex gap-2 flex-wrap">
           <Input
             value={newVariantColor}
             onChange={(e) => setNewVariantColor(e.target.value)}
-            placeholder="اللون (اختياري)"
+            placeholder="اللون"
             className="flex-1 min-w-[100px]"
             data-testid="variant-color-input"
           />
           <Input
             value={newVariantSize}
             onChange={(e) => setNewVariantSize(e.target.value)}
-            placeholder="المقاس (اختياري)"
+            placeholder="المقاس"
             className="flex-1 min-w-[100px]"
             data-testid="variant-size-input"
           />
@@ -485,10 +520,6 @@ export default function AdminProducts() {
                 </button>
               </div>
             ))}
-            <div className="flex justify-between text-sm text-muted-foreground pt-2 border-t">
-              <span>إجمالي المخزون:</span>
-              <span className="font-medium">{productVariants.reduce((sum, v) => sum + v.stock, 0)} قطعة</span>
-            </div>
           </div>
         )}
       </div>
